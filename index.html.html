@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ศูนย์รวมทางเข้าอ่านหนังสือสอบ ก.พ. ภาค ก ปี 2570 (รอบ e-Exam)</title>
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- โหลดฟอนต์ภาษาไทยอ่านสบายตา (Prompt สำหรับหัวข้อ, Sarabun สำหรับเนื้อหา, Inter สำหรับตัวเลข) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- โหลดไอคอน Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'Inter', 'sans-serif'],
+            display: ['Prompt', 'Inter', 'sans-serif'],
+            mono: ['Inter', 'monospace'],
+          },
+          colors: {
+            navy: {
+              850: '#10254a',
+              900: '#0b1936',
+              950: '#060f24',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ตั้งค่าพื้นฐานของหน้าเว็บให้อ่านง่าย สบายตา และรองรับมือถือ */
+    body {
+      background-color: #f8fafc;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Prompt', 'Inter', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-200 selection:text-navy-900">
+
+  <!-- =====================================================================
+       ส่วนที่ 1: ส่วนหัว (HEADER) และแถบข้อมูลเกณฑ์การสอบระดับปริญญาตรี
+  ====================================================================== -->
+  <header class="bg-gradient-to-br from-navy-950 via-navy-900 to-blue-900 text-white shadow-lg border-b border-blue-800/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+      <!-- แถวบน: ชื่อระบบและกล่องแสดงความคืบหน้ารวม -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 text-xs sm:text-sm font-medium mb-2">
+            <i class="fa-solid fa-desktop"></i>
+            <span>ระบบวางแผนและทางเข้าอ่านหนังสือสอบ • รอบสอบ e-Exam มีนาคม 2570</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white">
+            ศูนย์รวมทางเข้าอ่านหนังสือสอบ ก.พ. ภาค ก ปี 2570 (รอบ e-Exam)
+          </h1>
+          <p class="text-blue-200 text-sm sm:text-base mt-1">
+            รวมลิงก์ตัวบทกฎหมาย คลิปติวพื้นฐาน แนวข้อสอบ PDF และตารางอ่านหนังสือครบ 4 เดือน (ธ.ค. 69 – มี.ค. 70)
+          </p>
+        </div>
+
+        <!-- กล่องแสดงความคืบหน้าการอ่านหนังสือทั้งหมด (%) -->
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 w-full lg:w-80 shrink-0">
+          <div class="flex items-center justify-between text-sm mb-1.5">
+            <span class="text-blue-100 font-medium">
+              <i class="fa-solid fa-chart-line mr-1.5 text-sky-400"></i>ความคืบหน้าการอ่านทั้งหมด
+            </span>
+            <span id="overall-progress-text" class="font-bold text-sky-300 font-mono text-base">0%</span>
+          </div>
+          <div class="w-full bg-navy-950/70 rounded-full h-3 overflow-hidden border border-white/10">
+            <div id="overall-progress-bar" class="bg-gradient-to-r from-sky-400 to-emerald-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-blue-200 mt-2">
+            <span id="overall-progress-count">อ่านจบแล้ว 0 / 0 วัน</span>
+            <span class="text-emerald-300"><i class="fa-solid fa-floppy-disk mr-1"></i>บันทึกอัตโนมัติ</span>
+          </div>
+          <!-- ปุ่มสำรองข้อมูลและกู้คืนข้อมูล (Export / Import JSON) -->
+          <div class="flex items-center gap-2 mt-3 pt-2.5 border-t border-white/15">
+            <button onclick="exportBackupJson()" class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition flex items-center justify-center gap-1.5" title="ดาวน์โหลดไฟล์สำรองข้อมูลความคืบหน้า">
+              <i class="fa-solid fa-download text-sky-300"></i><span>สำรองข้อมูล (JSON)</span>
+            </button>
+            <label class="flex-1 px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium transition flex items-center justify-center gap-1.5 cursor-pointer" title="นำเข้าไฟล์สำรองข้อมูลที่เคยบันทึกไว้">
+              <i class="fa-solid fa-upload text-emerald-300"></i><span>กู้คืนข้อมูล</span>
+              <input type="file" id="import-json-input" accept=".json" onchange="importBackupJson(event)" class="hidden">
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถวกลาง: แสดงเกณฑ์ผ่านระดับปริญญาตรีครบทั้ง 3 หมวดวิชาและเวลาสอบรวม -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
+        <div class="bg-white/10 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div>
+            <div class="text-xs text-blue-200">วิชาความสามารถในการคิดวิเคราะห์</div>
+            <div class="text-xs text-sky-200">(คณิต 35 + ไทย 15 = 50 ข้อ / 100 คะแนน)</div>
+            <div class="text-sm font-bold text-white mt-0.5">เกณฑ์ผ่าน 60% <span class="text-xs font-normal text-sky-300">(30 ข้อ / 60 คะแนนขึ้นไป)</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-language"></i>
+          </div>
+          <div>
+            <div class="text-xs text-blue-200">วิชาภาษาอังกฤษ</div>
+            <div class="text-xs text-indigo-200">(25 ข้อ / 50 คะแนน)</div>
+            <div class="text-sm font-bold text-white mt-0.5">เกณฑ์ผ่าน 50% <span class="text-xs font-normal text-indigo-300">(13 ข้อ / 25 คะแนนขึ้นไป)</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-scale-balanced"></i>
+          </div>
+          <div>
+            <div class="text-xs text-blue-200">วิชาความรู้ฯ ข้าราชการที่ดี (กฎหมาย)</div>
+            <div class="text-xs text-amber-200">(25 ข้อ / 50 คะแนน)</div>
+            <div class="text-sm font-bold text-white mt-0.5">เกณฑ์ผ่าน 60% <span class="text-xs font-normal text-amber-300">(15 ข้อ / 30 คะแนนขึ้นไป)</span></div>
+          </div>
+        </div>
+
+        <div class="bg-white/10 border border-white/10 rounded-xl p-3 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 text-lg">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div>
+            <div class="text-xs text-blue-200">ข้อสอบรวมทั้งหมด 100 ข้อ</div>
+            <div class="text-xs text-emerald-200">(คะแนนเต็ม 200 คะแนน)</div>
+            <div class="text-sm font-bold text-white mt-0.5">เวลาสอบรวม 3 ชั่วโมง <span class="text-xs font-normal text-emerald-300">(180 นาที)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- แถวล่าง: แถบแสดงตารางเวลาประจำสัปดาห์ฉบับสมบูรณ์ -->
+      <div class="mt-4 bg-blue-950/90 border border-sky-400/25 rounded-xl px-4 py-3 text-xs sm:text-sm text-sky-100 space-y-1.5">
+        <div class="flex items-center gap-2 font-bold text-white">
+          <i class="fa-regular fa-clock text-sky-400"></i>
+          <span>กรอบเวลาอ่านหนังสือประจำสัปดาห์ (ปรับตามตารางโปรเจกต์และเรียน):</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1 text-xs leading-relaxed">
+          <div>• <strong class="text-sky-300">จันทร์–พฤหัสบดี:</strong> โปรเจกต์ 09:30–15:00 น. | <span class="text-white font-semibold">รอบอ่านหลัก 15:20–16:50 น. (90 นาที)</span> | <span class="text-rose-300">งดกิจกรรม 17:20–19:00 น.</span> | พักผ่อนอิสระหลัง 19:00 น. <span class="text-sky-200">(หรือย้ายมา 10:00–11:30 น. วันไม่มีโปรเจกต์)</span></div>
+          <div>• <strong class="text-sky-300">ศุกร์:</strong> เรียน 09:00–14:00 น. | <span class="text-white font-semibold">รอบสรุป/เก็บตก 15:20–16:50 น. (90 นาที)</span> <span class="mx-1 text-blue-500">•</span> <strong class="text-emerald-300">เสาร์:</strong> เช้า 09:30–11:30 น. (2 ชม.) | บ่าย 14:00–16:00 น. (2 ชม.) <span class="mx-1 text-blue-500">•</span> <strong class="text-amber-300">อาทิตย์:</strong> เช้า 09:30–11:30 น. <span class="text-amber-200">(หรือ 09:00–12:00 น. วันสอบ Full Mock Test)</span> | บ่าย 14:00–15:30 น. (1.5 ชม.)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       ส่วนที่ 2: เครื่องมือจับเวลาอ่านหนังสือและจำลองสนามสอบ (ติดหนึบด้านบน)
+  ====================================================================== -->
+  <section class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- ปุ่มตั้งเวลาด่วนภาษาไทย 4 โหมด -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <span class="text-xs font-bold text-slate-500 shrink-0 mr-1">
+            <i class="fa-solid fa-stopwatch text-blue-600 mr-1"></i>ตั้งเวลาด่วน:
+          </span>
+          <button onclick="setTimerMode(90, 'รอบอ่านปกติ (90 นาที)')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-600 hover:text-white transition">
+            รอบอ่านปกติ (90 นาที)
+          </button>
+          <button onclick="setTimerMode(60, 'รอบอ่านเนื้อหาหลัก (60 นาที)')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-blue-600 hover:text-white transition">
+            รอบอ่านเนื้อหาหลัก (60 นาที)
+          </button>
+          <button onclick="setTimerMode(30, 'ท่องศัพท์ / ทบทวน (30 นาที)')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-blue-600 hover:text-white transition">
+            ท่องศัพท์ / ทบทวน (30 นาที)
+          </button>
+          <button onclick="setTimerMode(180, 'จำลองสอบจริง e-Exam (180 นาที)')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-600 hover:text-white transition">
+            <i class="fa-solid fa-laptop-file mr-1"></i>จำลองสอบจริง e-Exam (180 นาที)
+          </button>
+        </div>
+
+        <!-- จอแสดงผลนาฬิกานับถอยหลังขนาดใหญ่และปุ่มควบคุมภาษาไทย -->
+        <div class="flex items-center justify-between sm:justify-end gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-1.5">
+          <div class="flex flex-col">
+            <span id="timer-label" class="text-[11px] font-medium text-slate-500 leading-tight">รอบอ่านปกติ (90 นาที)</span>
+            <span id="timer-display" class="font-mono text-2xl sm:text-3xl font-bold text-navy-900 tracking-wider leading-tight">01:30:00</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-timer-start" onclick="startTimer()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-play"></i><span>เริ่มจับเวลา</span>
+            </button>
+            <button id="btn-timer-pause" onclick="pauseTimer()" class="hidden px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+              <i class="fa-solid fa-pause"></i><span>หยุดชั่วคราว</span>
+            </button>
+            <button onclick="resetTimer()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-medium transition flex items-center gap-1">
+              <i class="fa-solid fa-rotate-right"></i><span>รีเซ็ต</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ส่วนที่ 3: ระบบแท็บนำทาง 4 แท็บหลัก (ภาษาไทยทั้งหมด)
+  ====================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- แถบปุ่มเลือกแท็บ -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 bg-slate-200/80 p-1.5 rounded-2xl mb-6">
+      <button id="tab-btn-portals" onclick="switchTab('portals')" class="main-tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm sm:text-base font-heading font-semibold transition shadow-sm bg-white text-navy-900">
+        <i class="fa-solid fa-compass text-blue-600"></i>
+        <span>ทางเข้าเนื้อหารายวิชา</span>
+      </button>
+      <button id="tab-btn-schedule" onclick="switchTab('schedule')" class="main-tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm sm:text-base font-heading font-semibold transition text-slate-600 hover:text-navy-900">
+        <i class="fa-regular fa-calendar-check text-sky-600"></i>
+        <span>ตารางอ่าน 4 เดือน + ทางเข้าตามวัน</span>
+      </button>
+      <button id="tab-btn-tracker" onclick="switchTab('tracker')" class="main-tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm sm:text-base font-heading font-semibold transition text-slate-600 hover:text-navy-900">
+        <i class="fa-solid fa-chart-simple text-emerald-600"></i>
+        <span>ผลสอบจำลอง &amp; สมุดจดข้อผิดพลาด</span>
+      </button>
+      <button id="tab-btn-strategy" onclick="switchTab('strategy')" class="main-tab-btn flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm sm:text-base font-heading font-semibold transition text-slate-600 hover:text-navy-900">
+        <i class="fa-solid fa-clipboard-check text-amber-600"></i>
+        <span>กลยุทธ์ &amp; เช็กลิสต์วันสอบ e-Exam</span>
+      </button>
+    </div>
+
+    <!-- ===================================================================
+         แท็บที่ 1: ทางเข้าเนื้อหารายวิชา & สรุปในตัวแอป
+    ==================================================================== -->
+    <div id="tab-content-portals" class="tab-panel fade-in space-y-8">
+      <!-- 1.1 พอร์ทัลทางการ สำนักงาน ก.พ. -->
+      <section>
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-navy-900 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-landmark"></i>
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900">พอร์ทัลทางการ สำนักงาน ก.พ. (ระบบสมัครสอบ, E-Learning และข้อสอบตัวอย่าง)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">ทางเข้าหลักสำหรับสมัครสอบรอบ e-Exam 2570 พิมพ์บัตรประจำตัวสอบ และเรียนออนไลน์ฟรี</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <a href="https://job2.ocsc.go.th/" target="_blank" rel="noopener noreferrer" class="group bg-white hover:bg-blue-50/40 rounded-2xl border border-slate-200 hover:border-blue-400 p-5 shadow-sm transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 text-xs font-bold">เว็บไซต์รับสมัครสอบ</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-blue-600 transition"></i>
+              </div>
+              <h3 class="font-bold text-navy-900 text-base sm:text-lg group-hover:text-blue-700">เว็บไซต์รับสมัครสอบ ก.พ.</h3>
+              <p class="text-sm text-slate-600 mt-1.5">ตรวจสอบกำหนดการรับสมัครรอบ e-Exam 2570 พิมพ์บัตรประจำตัวสอบ และเช็กสถานที่สอบ (job2.ocsc.go.th)</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-blue-600 flex items-center gap-1">
+              <span>เปิดเว็บไซต์รับสมัครสอบ ก.พ.</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </div>
+          </a>
+
+          <a href="https://e-learning.ocsc.go.th/" target="_blank" rel="noopener noreferrer" class="group bg-white hover:bg-blue-50/40 rounded-2xl border border-slate-200 hover:border-blue-400 p-5 shadow-sm transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">เรียนออนไลน์ฟรี</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-blue-600 transition"></i>
+              </div>
+              <h3 class="font-bold text-navy-900 text-base sm:text-lg group-hover:text-blue-700">ระบบเรียนรู้ด้วยตนเอง ก.พ.</h3>
+              <p class="text-sm text-slate-600 mt-1.5">คลังวิดีโอปูพื้นฐานครบทั้ง 4 วิชา และแบบทดสอบบนหน้าจอคอมพิวเตอร์ฟรีจากสำนักงาน ก.พ. (e-learning.ocsc.go.th)</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-blue-600 flex items-center gap-1">
+              <span>เข้าสู่ระบบเรียนรู้ด้วยตนเอง ก.พ.</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </div>
+          </a>
+
+          <a href="https://www.ocsc.go.th/" target="_blank" rel="noopener noreferrer" class="group bg-white hover:bg-blue-50/40 rounded-2xl border border-slate-200 hover:border-blue-400 p-5 shadow-sm transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold">คลังข้อสอบตัวอย่าง</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-slate-400 group-hover:text-blue-600 transition"></i>
+              </div>
+              <h3 class="font-bold text-navy-900 text-base sm:text-lg group-hover:text-blue-700">ตัวอย่างข้อสอบทางการ</h3>
+              <p class="text-sm text-slate-600 mt-1.5">ดาวน์โหลดไฟล์ PDF แนวข้อสอบจริงของสำนักงาน ก.พ. เพื่อใช้ฝึกทำจับเวลาในวันอาทิตย์ (ocsc.go.th)</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-blue-600 flex items-center gap-1">
+              <span>เปิดเว็บไซต์สำนักงาน ก.พ.</span><i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </div>
+          </a>
+        </div>
+
+        <!-- ช่อง YouTube ติวสอบ ก.พ. แนะนำ (ลิงก์ตรงที่ตรวจสอบแล้ว) -->
+        <div class="mt-5 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <i class="fa-brands fa-youtube text-rose-600 text-lg"></i>
+            <h3 class="font-bold text-navy-900 text-sm sm:text-base">ช่อง YouTube ติวสอบ ก.พ. แนะนำ (ลิงก์ค้นหาและหน้าช่องที่ใช้งานได้จริง)</h3>
+          </div>
+          <div id="youtube-channels-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- สร้างการ์ดช่อง YouTube ผ่าน JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 1.2 หมวดวิชากฎหมาย (6 ฉบับ / 25 ข้อ) -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </span>
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-navy-900">หมวดวิชากฎหมาย (6 ฉบับ / 25 ข้อ • เกณฑ์ผ่าน 60% หรือ 15 ข้อขึ้นไป)</h2>
+              <p class="text-xs sm:text-sm text-slate-500">อ่านสรุปจุดออกสอบในเว็บทันที คัดลอกชื่อกฎหมายไปค้นหาตัวบทในกฤษฎีกา/ราชกิจจานุเบกษา หรือเปิดคลิปติว YouTube</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="openSummaryModal('law-compare')" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-table-columns"></i><span>ตารางเปรียบเทียบกฎหมาย 6 ฉบับ</span>
+            </button>
+            <a href="https://www.krisdika.go.th/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold border border-slate-300 transition">
+              <i class="fa-solid fa-landmark-dome text-amber-600 mr-1"></i>พอร์ทัลกฤษฎีกา
+            </a>
+            <a href="https://ratchakitcha.soc.go.th/" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold border border-slate-300 transition">
+              <i class="fa-solid fa-scroll text-blue-600 mr-1"></i>ราชกิจจานุเบกษา
+            </a>
+          </div>
+        </div>
+        <div id="law-portals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- สร้างรายการการ์ดกฎหมาย 6 ฉบับผ่าน JavaScript -->
+        </div>
+      </section>
+
+      <!-- 1.3 หมวดวิชาคณิตศาสตร์ (7 หัวข้อ / 35 ข้อ) -->
+      <section>
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-calculator"></i>
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900">หมวดวิชาคณิตศาสตร์ (7 หัวข้อ / 35 ข้อ • รวมกับภาษาไทย 15 ข้อ เกณฑ์ผ่าน 30/50 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">เรียงตามลำดับสัดส่วนคะแนน กดปุ่มเพื่อค้นหาคลิปสอนตั้งแต่พื้นฐานและโจทย์ PDF ของแต่ละเรื่องโดยตรง</p>
+          </div>
+        </div>
+        <div id="math-portals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- สร้างรายการการ์ดคณิตศาสตร์ 7 หัวข้อผ่าน JavaScript -->
+        </div>
+      </section>
+
+      <!-- 1.4 หมวดวิชาภาษาไทย (15 ข้อ) และภาษาอังกฤษ (25 ข้อ) -->
+      <section>
+        <div class="flex items-center gap-2.5 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-book-open-reader"></i>
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900">หมวดวิชาภาษาไทย (15 ข้อ) และวิชาภาษาอังกฤษ (25 ข้อ • เกณฑ์ผ่าน 13/25 ข้อ)</h2>
+            <p class="text-xs sm:text-sm text-slate-500">รวมทางเข้าฝึกเทคนิคการเรียงประโยค บทความสั้น-ยาว คลังศัพท์ สำนวน และเว็บฝึกอ่านข่าวสั้นภาษาอังกฤษ</p>
+          </div>
+        </div>
+        <div id="lang-portals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          <!-- สร้างรายการการ์ดภาษาไทยและภาษาอังกฤษผ่าน JavaScript -->
+        </div>
+      </section>
+
+      <!-- 1.5 ทางเข้าส่วนตัวของฉัน (เพิ่มลิงก์เองได้) -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-900 flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-folder-plus"></i>
+              </span>
+              ทางเข้าส่วนตัวของฉัน (เพิ่มลิงก์เองได้)
+            </h2>
+            <p class="text-sm text-slate-500 mt-0.5">บันทึกทางลัดไปยังโฟลเดอร์ Google Drive ไฟล์ PDF ในเครื่อง หรือเพลย์ลิสต์คลิปติวที่คุณรวบรวมไว้เอง</p>
+          </div>
+          <button onclick="toggleCustomLinkForm()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition inline-flex items-center gap-2 self-start sm:self-auto">
+            <i class="fa-solid fa-plus"></i><span>เพิ่มทางลัดใหม่</span>
+          </button>
+        </div>
+
+        <!-- ฟอร์มเพิ่มลิงก์ส่วนตัว -->
+        <form id="custom-link-form" onsubmit="addCustomLink(event)" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 mb-4 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อหัวข้อ / ชื่อไฟล์ *</label>
+              <input type="text" id="custom-link-title" required placeholder="เช่น โฟลเดอร์ชีตกฎหมาย 6 ฉบับ (Google Drive)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">หมวดวิชา</label>
+              <select id="custom-link-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="รวมทุกวิชา">รวมทุกวิชา / คลังข้อสอบ</option>
+                <option value="วิชากฎหมาย">วิชากฎหมาย</option>
+                <option value="วิชาคณิตศาสตร์">วิชาคณิตศาสตร์</option>
+                <option value="วิชาภาษาไทย">วิชาภาษาไทย</option>
+                <option value="วิชาภาษาอังกฤษ">วิชาภาษาอังกฤษ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ที่อยู่ลิงก์ (URL) *</label>
+              <input type="text" id="custom-link-url" required placeholder="https://drive.google.com/... หรือ file:///..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="toggleCustomLinkForm()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-600 text-sm font-medium hover:bg-slate-100">ยกเลิก</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">บันทึกทางลัดส่วนตัว</button>
+          </div>
+        </form>
+
+        <!-- แสดงปุ่มทางลัดส่วนตัว -->
+        <div id="custom-links-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- สร้างรายการทางลัดส่วนตัวผ่าน JavaScript -->
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         แท็บที่ 2: ตารางอ่าน 4 เดือน + ทางเข้าตามวัน
+    ==================================================================== -->
+    <div id="tab-content-schedule" class="tab-panel hidden fade-in space-y-5">
+      <!-- กล่องเลือกเดือนและกรองสัปดาห์ -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-2">เลือกช่วงเดือนที่ต้องการดูตารางอ่านหนังสือ</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+            <button onclick="selectMonth('all')" id="month-btn-all" class="month-select-btn px-3 py-2.5 rounded-xl text-left border transition bg-white text-slate-700 border-slate-200 hover:border-blue-400">
+              <div class="text-[11px] opacity-75">ภาพรวมทั้งแผน</div>
+              <div class="font-heading font-bold text-sm">ทั้งหมด (4 เดือน)</div>
+              <div class="text-[11px] opacity-80 mt-0.5 truncate">ดูรายการอ่านครบทุกวัน</div>
+            </button>
+            <button onclick="selectMonth('dec')" id="month-btn-dec" class="month-select-btn px-3 py-2.5 rounded-xl text-left border transition bg-navy-900 text-white border-navy-900 shadow-sm">
+              <div class="text-[11px] opacity-80">เดือนที่ 1</div>
+              <div class="font-heading font-bold text-sm">ธันวาคม 2569</div>
+              <div class="text-[11px] opacity-90 mt-0.5">ปูพื้นฐานกฎหมายหลัก + คณิตฯ 30 ข้อ</div>
+            </button>
+            <button onclick="selectMonth('jan')" id="month-btn-jan" class="month-select-btn px-3 py-2.5 rounded-xl text-left border transition bg-white text-slate-700 border-slate-200 hover:border-blue-400">
+              <div class="text-[11px] opacity-75">เดือนที่ 2</div>
+              <div class="font-heading font-bold text-sm">มกราคม 2570</div>
+              <div class="text-[11px] opacity-85 mt-0.5">กฎหมายรอง + ไทย + อังกฤษ + สอบจำลองครั้งที่ 1</div>
+            </button>
+            <button onclick="selectMonth('feb')" id="month-btn-feb" class="month-select-btn px-3 py-2.5 rounded-xl text-left border transition bg-white text-slate-700 border-slate-200 hover:border-blue-400">
+              <div class="text-[11px] opacity-75">เดือนที่ 3</div>
+              <div class="font-heading font-bold text-sm">กุมภาพันธ์ 2570</div>
+              <div class="text-[11px] opacity-85 mt-0.5">ตะลุยข้อสอบจำลอง 100 ข้อ รายสัปดาห์</div>
+            </button>
+            <button onclick="selectMonth('mar')" id="month-btn-mar" class="month-select-btn px-3 py-2.5 rounded-xl text-left border transition bg-white text-slate-700 border-slate-200 hover:border-blue-400">
+              <div class="text-[11px] opacity-75">เดือนที่ 4</div>
+              <div class="font-heading font-bold text-sm">มีนาคม 2570</div>
+              <div class="text-[11px] opacity-85 mt-0.5">ประคองความพร้อม + นับถอยหลัง 7 วัน</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- แถวตัวกรองรายสัปดาห์และป้ายสรุปความคืบหน้าของช่วงที่เลือก -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-slate-500 mr-1">กรองรายสัปดาห์:</span>
+            <button onclick="selectWeek('all')" id="week-btn-all" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">ทุกสัปดาห์</button>
+            <button onclick="selectWeek(1)" id="week-btn-1" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">สัปดาห์ที่ 1</button>
+            <button onclick="selectWeek(2)" id="week-btn-2" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">สัปดาห์ที่ 2</button>
+            <button onclick="selectWeek(3)" id="week-btn-3" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">สัปดาห์ที่ 3</button>
+            <button onclick="selectWeek(4)" id="week-btn-4" class="week-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">สัปดาห์ที่ 4 / โค้งท้าย</button>
+            <span class="mx-1 text-slate-300 hidden sm:inline">|</span>
+            <button onclick="toggleUnreadOnly()" id="btn-unread-only" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-amber-50 hover:border-amber-300 transition flex items-center gap-1.5">
+              <i class="fa-regular fa-eye-slash"></i><span>เฉพาะวันที่ยังไม่อ่าน</span>
+            </button>
+          </div>
+          <div id="month-progress-badge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 self-start lg:self-auto">
+            ช่วงที่เลือก: อ่านจบแล้ว 0 / 0 วัน
+          </div>
+        </div>
+
+        <!-- แถบเป้าหมายประจำเดือน -->
+        <div class="bg-blue-50/80 border border-blue-200/80 rounded-xl p-3.5 text-sm text-navy-900 flex items-start gap-2.5">
+          <i class="fa-solid fa-bullseye text-blue-600 mt-0.5 shrink-0"></i>
+          <div id="month-goal-text"></div>
+        </div>
+      </div>
+
+      <!-- รายการตารางอ่านหนังสือรายวัน -->
+      <div id="schedule-days-list" class="space-y-3">
+        <!-- สร้างรายการตารางรายวันผ่าน JavaScript -->
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         แท็บที่ 3: ผลสอบจำลอง & สมุดจดข้อผิดพลาด
+    ==================================================================== -->
+    <div id="tab-content-tracker" class="tab-panel hidden fade-in space-y-6">
+      <!-- 3.1 ส่วนบันทึกและตารางแสดงผลสอบจำลอง 100 ข้อ -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-navy-900 flex items-center gap-2">
+            <i class="fa-solid fa-award text-blue-600"></i>
+            ตารางบันทึกผลสอบจำลอง 100 ข้อ (เกณฑ์ผ่านระดับปริญญาตรี)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            กรอกคะแนนแต่ละหมวดวิชา ระบบจะคำนวณเปอร์เซ็นต์และแสดงสถานะ <strong>"ผ่านเกณฑ์ทุกวิชา"</strong> หรือ <strong>"ต้องซ่อมบางวิชา"</strong> ให้อัตโนมัติ
+          </p>
+        </div>
+
+        <!-- ฟอร์มกรอกคะแนนสอบจำลอง -->
+        <form onsubmit="addMockScore(event)" class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">วันที่ซ้อมสอบ *</label>
+              <input type="date" id="mock-date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อชุดข้อสอบ *</label>
+              <input type="text" id="mock-title" required placeholder="เช่น สอบจำลองครั้งที่ 1 (แนวข้อสอบ ก.พ.)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">คิดวิเคราะห์ (เต็ม 50) *</label>
+              <input type="number" id="mock-thinking" min="0" max="50" required placeholder="0 - 50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ภาษาอังกฤษ (เต็ม 25) *</label>
+              <input type="number" id="mock-english" min="0" max="25" required placeholder="0 - 25" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">วิชากฎหมาย (เต็ม 25) *</label>
+              <input type="number" id="mock-law" min="0" max="25" required placeholder="0 - 25" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">บันทึกเพิ่มเติม / เวลาที่ใช้จริง</label>
+              <input type="text" id="mock-note" placeholder="เช่น ใช้เวลา 168 นาที ทำคณิตศาสตร์ไม่ทัน 2 ข้อ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition shrink-0">
+              <i class="fa-solid fa-plus mr-1.5"></i>บันทึกผลสอบจำลอง
+            </button>
+          </div>
+        </form>
+
+        <!-- ตารางแสดงผลสอบจำลอง (รองรับหน้าจอเล็กด้วยการเลื่อนแนวนอน) -->
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-navy-900 text-white text-xs sm:text-sm">
+                <th class="py-3 px-4 font-semibold">วันที่</th>
+                <th class="py-3 px-4 font-semibold">ชุดข้อสอบ</th>
+                <th class="py-3 px-4 font-semibold text-center">คิดวิเคราะห์<br><span class="font-normal text-sky-300">(เกณฑ์ ≥ 30/50)</span></th>
+                <th class="py-3 px-4 font-semibold text-center">ภาษาอังกฤษ<br><span class="font-normal text-sky-300">(เกณฑ์ ≥ 13/25)</span></th>
+                <th class="py-3 px-4 font-semibold text-center">กฎหมาย<br><span class="font-normal text-sky-300">(เกณฑ์ ≥ 15/25)</span></th>
+                <th class="py-3 px-4 font-semibold text-center">รวม (100 ข้อ)</th>
+                <th class="py-3 px-4 font-semibold text-center">สถานะผลสอบ</th>
+                <th class="py-3 px-4 font-semibold text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="mock-scores-tbody" class="divide-y divide-slate-200 bg-white">
+              <!-- สร้างแถวตารางผ่าน JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3.2 ส่วนสมุดบันทึกข้อผิดพลาด -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- ฟอร์มบันทึกข้อผิดพลาด (5 คอลัมน์) -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm h-fit">
+          <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2 mb-1">
+            <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+            สมุดบันทึกข้อผิดพลาด
+          </h2>
+          <p class="text-xs text-slate-500 mb-4">จดข้อที่ทำผิด จุดที่สับสน และวิธีคิดที่ถูกต้อง เพื่อใช้ทบทวนอุดรอยรั่วก่อนสอบ</p>
+
+          <form id="error-log-form" onsubmit="saveErrorLog(event)" class="space-y-3">
+            <input type="hidden" id="error-edit-id" value="">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">เลือกวิชา *</label>
+              <select id="error-subject" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="วิชากฎหมาย">วิชากฎหมาย (6 ฉบับ)</option>
+                <option value="วิชาคณิตศาสตร์">วิชาคณิตศาสตร์ (7 หัวข้อ)</option>
+                <option value="วิชาภาษาไทย">วิชาภาษาไทย (3 หัวข้อ)</option>
+                <option value="วิชาภาษาอังกฤษ">วิชาภาษาอังกฤษ (4 หัวข้อ)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ข้อที่ผิด / จุดที่สับสน *</label>
+              <input type="text" id="error-mistake" required placeholder="เช่น สับสนระยะเวลาอุทธรณ์คำสั่งทางปกครอง (จำสลับ 15 วัน กับ 30 วัน)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">วิธีคิดที่ถูกต้อง / หลักจำ *</label>
+              <textarea id="error-solution" rows="3" required placeholder="เช่น พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง มาตรา 44 กำหนดให้ยื่นอุทธรณ์ภายใน 15 วันนับแต่วันที่ได้รับแจ้งคำสั่ง" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button type="button" id="btn-cancel-error-edit" onclick="cancelEditErrorLog()" class="hidden px-4 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-medium hover:bg-slate-200">ยกเลิกแก้ไข</button>
+              <button type="submit" id="btn-submit-error" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-blue-900 text-white text-sm font-semibold shadow-sm transition">
+                <i class="fa-solid fa-pen-to-square mr-1.5"></i>บันทึกข้อผิดพลาด
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- รายการข้อผิดพลาดที่บันทึกไว้พร้อมตัวกรองรายวิชา (7 คอลัมน์) -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h3 class="text-base sm:text-lg font-bold text-navy-900">รายการข้อผิดพลาดที่บันทึกไว้</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="filterErrorLogs('all')" class="err-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600 text-white" data-filter="all">ทั้งหมด</button>
+              <button onclick="filterErrorLogs('วิชากฎหมาย')" class="err-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="วิชากฎหมาย">กฎหมาย</button>
+              <button onclick="filterErrorLogs('วิชาคณิตศาสตร์')" class="err-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="วิชาคณิตศาสตร์">คณิตฯ</button>
+              <button onclick="filterErrorLogs('วิชาภาษาไทย')" class="err-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="วิชาภาษาไทย">ภาษาไทย</button>
+              <button onclick="filterErrorLogs('วิชาภาษาอังกฤษ')" class="err-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600" data-filter="วิชาภาษาอังกฤษ">ภาษาอังกฤษ</button>
+            </div>
+          </div>
+          <div id="error-logs-list" class="space-y-3">
+            <!-- สร้างรายการข้อผิดพลาดผ่าน JavaScript -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         แท็บที่ 4: กลยุทธ์ & เช็กลิสต์วันสอบ e-Exam
+    ==================================================================== -->
+    <div id="tab-content-strategy" class="tab-panel hidden fade-in space-y-6">
+      <!-- 4.1 แผนบริหารเวลา 180 นาทีในห้องสอบจริง -->
+      <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <h2 class="text-lg sm:text-xl font-bold text-navy-900 flex items-center gap-2 mb-1">
+          <i class="fa-solid fa-chess-knight text-blue-600"></i>
+          แผนบริหารเวลา 180 นาทีในห้องสอบจริง (รอบ e-Exam)
+        </h2>
+        <p class="text-sm text-slate-500 mb-5">จัดลำดับการทำข้อสอบจากวิชาความจำไปสู่วิชาคำนวณ เพื่อเก็บคะแนนชัวร์ตอนสมองสด และมีเวลาเหลือทบทวนข้อที่กดข้ามไว้</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-bold mb-2">ลำดับที่ 1</span>
+            <h3 class="font-bold text-navy-900 text-base">วิชากฎหมาย (25 ข้อ)</h3>
+            <div class="text-amber-700 font-mono font-bold text-sm mt-1">25 – 30 นาที</div>
+            <p class="text-xs text-slate-600 mt-2">ทำทันทีตอนสมองสดที่สุด รู้คือตอบได้ทันที ข้อไหนไม่ชัวร์ให้เลือกคำตอบสำรองและกดข้ามไว้ก่อน</p>
+          </div>
+
+          <div class="rounded-2xl bg-indigo-50 border border-indigo-200 p-4">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-xs font-bold mb-2">ลำดับที่ 2</span>
+            <h3 class="font-bold text-navy-900 text-base">วิชาภาษาอังกฤษ (25 ข้อ)</h3>
+            <div class="text-indigo-700 font-mono font-bold text-sm mt-1">35 – 40 นาที</div>
+            <p class="text-xs text-slate-600 mt-2">เก็บประโยคสนทนา คำศัพท์ และโครงสร้างประโยค (15 ข้อ) ให้ไว แล้วค่อยอ่านทำความเข้าใจเนื้อเรื่อง (10 ข้อ)</p>
+          </div>
+
+          <div class="rounded-2xl bg-sky-50 border border-sky-200 p-4">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-bold mb-2">ลำดับที่ 3</span>
+            <h3 class="font-bold text-navy-900 text-base">วิชาภาษาไทย (15 ข้อ)</h3>
+            <div class="text-sky-700 font-mono font-bold text-sm mt-1">25 – 30 นาที</div>
+            <p class="text-xs text-slate-600 mt-2">ทำเรียงประโยคและบทความสั้นก่อน แล้วค่อยอ่านบทความยาวโดยอ่านคำถามก่อนกวาดสายตาอ่านเนื้อเรื่อง</p>
+          </div>
+
+          <div class="rounded-2xl bg-blue-50 border border-blue-200 p-4">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-blue-600 text-white text-xs font-bold mb-2">ลำดับที่ 4</span>
+            <h3 class="font-bold text-navy-900 text-base">วิชาคณิตศาสตร์ (35 ข้อ)</h3>
+            <div class="text-blue-700 font-mono font-bold text-sm mt-1">70 – 80 นาที</div>
+            <p class="text-xs text-slate-600 mt-2">เลือกทำเงื่อนไขสัญลักษณ์ (10 ข้อ), ตาราง (5 ข้อ) และอนุกรม (5 ข้อ) ก่อน เพื่อล็อกคะแนนกลุ่มใหญ่ให้ชัวร์</p>
+          </div>
+
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold mb-2">ช่วงสุดท้าย</span>
+            <h3 class="font-bold text-navy-900 text-base">ทบทวนข้อที่ข้ามไว้</h3>
+            <div class="text-emerald-700 font-mono font-bold text-sm mt-1">10 นาทีสุดท้าย</div>
+            <p class="text-xs text-slate-600 mt-2">ย้อนกลับไปคิดข้อที่ทำเครื่องหมายข้ามไว้ และตรวจสอบหน้าสรุปว่ากดเลือกคำตอบครบทั้ง 100 ข้อ</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4.2 เทคนิคบนหน้าจอคอมพิวเตอร์ + รายการตรวจสอบความพร้อมก่อนวันสอบจริง -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- เทคนิคการทำข้อสอบบนหน้าจอและกระดาษทด A4 2 แผ่น -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+          <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+            <i class="fa-solid fa-desktop text-blue-600"></i>
+            เทคนิคการทำข้อสอบบนหน้าจอและกระดาษทด A4 2 แผ่น
+          </h2>
+
+          <div class="space-y-3 text-sm text-slate-700">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-900 mb-1">
+                <i class="fa-solid fa-file-pen text-blue-600 mr-1.5"></i>1. การแบ่งพื้นที่กระดาษทด A4 จำนวน 2 แผ่น
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                เจ้าหน้าที่จะแจกกระดาษทด A4 และปากกาให้ในห้องสอบ ให้พับแบ่งกระดาษแต่ละแผ่นออกเป็น 4 ช่องชัดเจน เขียนเลขข้อกำกับก่อนทดเลขเงื่อนไขสัญลักษณ์และตาราง เพื่อไม่ให้ตัวเลขปนกันจนอ่านค่าผิดและไม่ต้องเสียเวลายกมือขอเพิ่มบ่อย
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-900 mb-1">
+                <i class="fa-solid fa-flag text-amber-500 mr-1.5"></i>2. กฎ 2 นาทีและการกดข้ามข้อในระบบ e-Exam
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                หากเจอโจทย์คณิตศาสตร์ที่คิดเกิน 2 นาทีแล้วยังไม่ออก ให้คลิกเลือกตัวเลือกที่ใกล้เคียงที่สุดสำรองไว้ก่อน แล้วกดปุ่มทำเครื่องหมายข้ามข้อ เพื่อป้องกันกรณีหมดเวลาแล้วข้อนั้นกลายเป็นคะแนนศูนย์
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-navy-900 mb-1">
+                <i class="fa-solid fa-computer-mouse text-indigo-600 mr-1.5"></i>3. การใช้เมาส์ช่วยโฟกัสสายตาเมื่ออ่านบทความยาวบนจอ
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                ใช้เคอร์เซอร์เมาส์ลากคลุมข้อความทีละประโยคหรือย่อหน้าสำคัญบนหน้าจอคอมพิวเตอร์ เพื่อช่วยจับบรรทัดแทนการใช้ปากกาขีดเส้นใต้เหมือนข้อสอบกระดาษ
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- รายการตรวจสอบความพร้อมก่อนวันสอบจริง -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-emerald-600"></i>
+              รายการตรวจสอบความพร้อมก่อนวันสอบจริง
+            </h2>
+            <span id="checklist-progress-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+              พร้อมแล้ว 0 / 6 รายการ
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mb-4">ติ๊กตรวจสอบเอกสารและระเบียบการแต่งกายล่วงหน้าก่อนวันสอบจริง (บันทึกอัตโนมัติ)</p>
+          <div id="exam-checklist-container" class="space-y-2.5">
+            <!-- สร้างรายการเช็กลิสต์ผ่าน JavaScript -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       ส่วนท้าย (FOOTER) และกล่องแจ้งเตือน/ยืนยันภาษาไทย
+  ====================================================================== -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>ศูนย์รวมทางเข้าอ่านหนังสือสอบ ก.พ. ภาค ก ปี 2570 (รอบ e-Exam) • บันทึกข้อมูลอัตโนมัติในเบราว์เซอร์ของคุณ</div>
+      <button onclick="openResetConfirmModal()" class="text-rose-600 hover:text-rose-700 font-medium underline">
+        ล้างข้อมูลความคืบหน้าทั้งหมด
+      </button>
+    </div>
+  </footer>
+
+  <!-- กล่องแจ้งเตือนมุมขวาล่าง (แทนการใช้ alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- กล่องยืนยันการลบ/รีเซ็ตข้อมูล (แทนการใช้ confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 fade-in">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+        </div>
+        <h3 id="confirm-modal-title" class="text-lg font-bold text-navy-900">ยืนยันการดำเนินการ</h3>
+      </div>
+      <p id="confirm-modal-message" class="text-sm text-slate-600 mb-5">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+      <div class="flex justify-end gap-2.5">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">ยกเลิก</button>
+        <button id="confirm-modal-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- หน้าต่างอ่านสรุปเนื้อหาจุดออกสอบและสูตรลัดในตัวแอป (Summary Modal) -->
+  <div id="study-summary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 fade-in overflow-hidden">
+      <div class="bg-navy-900 text-white px-5 py-4 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <span id="summary-modal-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-sky-500/25 text-sky-200 text-xs font-semibold mb-1">สรุปสาระสำคัญ</span>
+          <h3 id="summary-modal-title" class="text-base sm:text-lg font-bold text-white leading-snug">หัวข้อสรุป</h3>
+        </div>
+        <button onclick="closeSummaryModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition" title="ปิดหน้าต่าง">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="summary-modal-body" class="p-5 sm:p-6 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <!-- เนื้อหาสรุปแสดงผ่าน JavaScript -->
+      </div>
+      <div id="summary-modal-footer" class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <!-- ปุ่มลิงก์ภายนอกที่เกี่ยวข้องแสดงผ่าน JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       ส่วนที่ 4: JAVASCRIPT จัดการข้อมูล ตารางเวลา จับเวลา และ LOCALSTORAGE
+  ====================================================================== -->
+  <script>
+    // ฟังก์ชันสร้าง URL ค้นหา YouTube ที่เข้ารหัสภาษาไทยอย่างถูกต้อง 100%
+    function ytSearch(query) {
+      return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+    }
+
+    // ช่อง YouTube ติวสอบ ก.พ. แนะนำ (ลิงก์ตรงถึงหน้าช่องและคำค้นหาที่ใช้งานได้จริง)
+    const YOUTUBE_CHANNELS = [
+      {
+        name: 'ช่อง พี่แมง ป.',
+        specialty: 'เด่นวิชากฎหมาย 6 ฉบับ & ภาษาไทย',
+        channelUrl: 'https://www.youtube.com/@P_MangPor',
+        searchUrl: ytSearch('พี่แมง ป. ติว ก.พ.')
+      },
+      {
+        name: 'ช่อง พี่น็อต GoodBrain',
+        specialty: 'เด่นคณิตศาสตร์ & กฎหมายครบชุด',
+        channelUrl: 'https://www.youtube.com/@GoodBrain',
+        searchUrl: ytSearch('พี่น็อต GoodBrain ติว ก.พ.')
+      },
+      {
+        name: 'ช่อง พี่บัส GURU POLICE',
+        specialty: 'ปูพื้นฐานคณิตศาสตร์ตั้งแต่ศูนย์',
+        channelUrl: ytSearch('พี่บัส GURU POLICE ติว ก.พ.'),
+        searchUrl: ytSearch('พี่บัส GURU POLICE ติว ก.พ.')
+      },
+      {
+        name: 'ช่อง ครูดิว ติวสอบ ก.พ.',
+        specialty: 'เด่นภาษาอังกฤษศัพท์ & Grammar',
+        channelUrl: ytSearch('ครูดิว ติว ก.พ. ภาษาอังกฤษ'),
+        searchUrl: ytSearch('ครูดิว ติว ก.พ. ภาษาอังกฤษ')
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 1. ข้อมูลทางเข้าเนื้อหารายวิชา (กฎหมาย 6 ฉบับ, คณิต 7 หัวข้อ, ไทย & อังกฤษ)
+    // -------------------------------------------------------------------------
+    const LAW_RESOURCES = [
+      {
+        id: 'law-1',
+        num: 'ฉบับที่ 1',
+        title: 'พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน พ.ศ. 2534 และแก้ไขเพิ่มเติม',
+        questions: '6 ข้อ',
+        focus: 'โครงสร้างส่วนกลาง ส่วนภูมิภาค ส่วนท้องถิ่น อำนาจหน้าที่นายกฯ ปลัดกระทรวง ผู้ว่าฯ การปฏิบัติราชการแทน vs รักษาราชการแทน และ ก.พ.ร.',
+        krisdikaUrl: 'https://www.krisdika.go.th/',
+        ratchakitchaUrl: 'https://ratchakitcha.soc.go.th/',
+        youtubeUrl: ytSearch('ติว ก.พ. พรบ ระเบียบบริหารราชการแผ่นดิน 2534'),
+        summaryHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm">
+            <div><strong class="text-navy-900">ผู้รักษาการตามกฎหมาย:</strong> นายกรัฐมนตรี</div>
+            <div><strong class="text-navy-900">จำนวนข้อสอบ:</strong> 6 ข้อ (12 คะแนน)</div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">1. การจัดระเบียบบริหารราชการแผ่นดิน 3 ส่วน</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>ราชการส่วนกลาง (หลักรวมอำนาจ):</strong> 1) สำนักนายกรัฐมนตรี (มีฐานะเป็นกระทรวง) 2) กระทรวง หรือทบวงซึ่งมีฐานะเทียบเท่ากระทรวง 3) ทบวง ซึ่งสังกัดสำนักนายกรัฐมนตรีหรือกระทรวง 4) กรม หรือส่วนราชการที่เรียกชื่ออย่างอื่นและมีฐานะเป็นกรม (ทุกแห่งมีฐานะเป็น <strong>นิติบุคคล</strong>)</li>
+              <li><strong>ราชการส่วนภูมิภาค (หลักแบ่งอำนาจ):</strong> 1) จังหวัด (มีฐานะเป็น <strong>นิติบุคคล</strong> ตั้ง/ยุบ/เปลี่ยนแปลงเขตโดยตราเป็น <strong>พระราชบัญญัติ</strong>) 2) อำเภอ (ไม่เป็นนิติบุคคล ตั้ง/ยุบ/เปลี่ยนแปลงเขตโดยตราเป็น <strong>พระราชกฤษฎีกา</strong>)</li>
+              <li><strong>ราชการส่วนท้องถิ่น (หลักกระจายอำนาจ):</strong> อบจ., เทศบาล, อบต., และราชการส่วนท้องถิ่นรูปแบบพิเศษ (กทม. และเมืองพัทยา)</li>
+            </ul>
+            <h4 class="font-bold text-navy-900 pt-1">2. จุดออกสอบบ่อย: การปฏิบัติราชการแทน vs การรักษาราชการแทน</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>การปฏิบัติราชการแทน:</strong> เจ้าของอำนาจยังอยู่แต่ <strong>มอบอำนาจ</strong> ให้ผู้อื่นทำแทน (ต้องทำเป็นหนังสือ ผู้รับมอบอำนาจจะมอบต่อไม่ได้ เว้นแต่ผู้ว่าฯ มอบให้นายอำเภอหรือหัวหน้าส่วนราชการในจังหวัดสามารถมอบต่อได้)</li>
+              <li><strong>การรักษาราชการแทน:</strong> เจ้าของตำแหน่ง <strong>ไม่อยู่หรือไม่อาจปฏิบัติราชการได้</strong> กฎหมายกำหนดให้รองหรือผู้ช่วยขึ้นมาทำหน้าที่แทนโดยอัตโนมัติ (มีอำนาจหน้าที่เหมือนผู้ดำรงตำแหน่งทุกประการ)</li>
+            </ul>
+            <h4 class="font-bold text-navy-900 pt-1">3. คณะกรรมการพัฒนาระบบราชการ (ก.พ.ร.)</h4>
+            <p>มี <strong>นายกรัฐมนตรี</strong> (หรือรองนายกฯ ที่ได้รับมอบหมาย) เป็นประธาน, รมว.คลัง เป็นรองประธาน, เลขาธิการ ก.พ.ร. เป็นกรรมการและเลขานุการ</p>
+          </div>
+        `
+      },
+      {
+        id: 'law-2',
+        num: 'ฉบับที่ 2',
+        title: 'พ.ร.ฎ. ว่าด้วยหลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี พ.ศ. 2546 และแก้ไขเพิ่มเติม',
+        questions: '6 ข้อ',
+        focus: 'เป้าหมาย 7 ประการ (มาตรา 6) การบริหารเพื่อประโยชน์สุข ผลสัมฤทธิ์ ความคุ้มค่า และตัวเลขระยะเวลาจัดทำแผนปฏิบัติราชการและการทบทวนภารกิจ',
+        krisdikaUrl: 'https://www.krisdika.go.th/',
+        ratchakitchaUrl: 'https://ratchakitcha.soc.go.th/',
+        youtubeUrl: ytSearch('ติว ก.พ. พรฎ บริหารกิจการบ้านเมืองที่ดี 2546'),
+        summaryHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm">
+            <div><strong class="text-navy-900">ผู้รักษาการตามกฎหมาย:</strong> นายกรัฐมนตรี</div>
+            <div><strong class="text-navy-900">จำนวนข้อสอบ:</strong> 6 ข้อ (12 คะแนน)</div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">1. เป้าหมาย 7 ประการของการบริหารกิจการบ้านเมืองที่ดี (มาตรา 6)</h4>
+            <p>1) เกิดประโยชน์สุขของประชาชน 2) เกิดผลสัมฤทธิ์ต่อภารกิจของรัฐ 3) มีประสิทธิภาพและเกิดความคุ้มค่าในเชิงภารกิจของรัฐ 4) ไม่มีขั้นตอนการปฏิบัติงานเกินความจำเป็น 5) มีการปรับปรุงภารกิจของส่วนราชการให้ทันต่อสถานการณ์ 6) ประชาชนได้รับการอำนวยความสะดวกและได้รับการตอบสนองความต้องการ 7) มีการประเมินผลการปฏิบัติราชการอย่างสม่ำเสมอ</p>
+            <h4 class="font-bold text-navy-900 pt-1">2. ตัวเลขระยะเวลาสำคัญที่ออกสอบทุกปี</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>แผนปฏิบัติราชการของส่วนราชการ:</strong> จัดทำเป็น <strong>แผน 5 ปี</strong> (ตามฉบับแก้ไขเพิ่มเติม พ.ศ. 2562) และจัดทำแผนปฏิบัติราชการประจำปี</li>
+              <li><strong>การทบทวนภารกิจของส่วนราชการ:</strong> ทบทวนทุก <strong>5 ปี</strong> (หรือตามกำหนดระยะเวลาของแผนพัฒนาเศรษฐกิจและสังคมแห่งชาติ)</li>
+              <li><strong>การสอบถามหรือติดต่อประสานงานระหว่างส่วนราชการด้วยกัน:</strong> ให้ส่วนราชการที่ได้รับการสอบถามตอบภายใน <strong>15 วัน</strong> (หากเป็นเรื่องเร่งด่วนให้ตอบโดยเร็ว)</li>
+              <li><strong>การเปิดเผยข้อมูลข่าวสารต่อประชาชน:</strong> กรณีประชาชนสอบถามหรือขอข้อมูลเกี่ยวกับงานที่อยู่ในอำนาจหน้าที่ ให้แจ้งตอบภายใน <strong>15 วัน</strong></li>
+              <li><strong>การลดขั้นตอนและกระจายอำนาจตัดสินใจ:</strong> ให้จัดทำแผนภูมิขั้นตอนและระยะเวลาแล้วเสร็จของงานติดประกาศไว้ ณ ที่ทำการและในระบบเครือข่ายสารสนเทศ</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'law-3',
+        num: 'ฉบับที่ 3',
+        title: 'พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง พ.ศ. 2539 และแก้ไขเพิ่มเติม',
+        questions: '6 ข้อ',
+        focus: 'ข้อยกเว้นไม่ใช้บังคับ 9 องค์กร นิยาม "กฎ" vs "คำสั่งทางปกครอง" เจ้าหน้าที่ที่มีอำนาจพิจารณา การอุทธรณ์คำสั่ง (15 วัน) การเพิกถอนและการบังคับทางปกครอง',
+        krisdikaUrl: 'https://www.krisdika.go.th/',
+        ratchakitchaUrl: 'https://ratchakitcha.soc.go.th/',
+        youtubeUrl: ytSearch('ติว ก.พ. พรบ วิธีปฏิบัติราชการทางปกครอง 2539'),
+        summaryHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm">
+            <div><strong class="text-navy-900">ผู้รักษาการตามกฎหมาย:</strong> นายกรัฐมนตรี</div>
+            <div><strong class="text-navy-900">จำนวนข้อสอบ:</strong> 6 ข้อ (12 คะแนน)</div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">1. กิจการที่ได้รับยกเว้นไม่นำ พ.ร.บ. นี้มาใช้บังคับ (9 ประการ)</h4>
+            <p>รัฐสภาและคณะรัฐมนตรี, องค์กรตามรัฐธรรมนูญ, การพิจารณาของนายกรัฐมนตรีหรือรัฐมนตรีในงานทางนโยบายโดยตรง, การพิจารณาพิพากษาคดีของศาล, การพิจารณาวินิจฉัยเรื่องราวร้องทุกข์ตามกฎหมายว่าด้วยคณะกรรมการกฤษฎีกา, การดำเนินงานเกี่ยวกับนโยบายการต่างประเทศ, ราชการทหาร, กระบวนการยุติธรรมทางอาญา และกิจการขององค์การศาสนา</p>
+            <h4 class="font-bold text-navy-900 pt-1">2. ความแตกต่างระหว่าง "กฎ" กับ "คำสั่งทางปกครอง"</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>กฎ:</strong> มีผลบังคับเป็นการทั่วไป <strong>ไม่มุ่งหมายให้ใช้บังคับแก่กรณีใดหรือบุคคลใดเป็นการเฉพาะ</strong> (เช่น พระราชกฤษฎีกา กฎกระทรวง ข้อบัญญัติท้องถิ่น)</li>
+              <li><strong>คำสั่งทางปกครอง:</strong> การใช้อำนาจตามกฎหมายของเจ้าหน้าที่ที่มีผลสร้างนิติสัมพันธ์ขึ้นระหว่างบุคคล <strong>มีผลกระทบต่อสถานภาพของสิทธิหรือหน้าที่ของบุคคลเป็นการเฉพาะราย</strong> (เช่น คำสั่งอนุมัติ อนุญาต ไม่อนุญาต เพิกถอนใบอนุญาต คำสั่งลงโทษทางวินัย)</li>
+            </ul>
+            <h4 class="font-bold text-navy-900 pt-1">3. ระยะเวลาอุทธรณ์และการเพิกถอนคำสั่งทางปกครอง</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>การอุทธรณ์คำสั่งทางปกครอง (มาตรา 44):</strong> ยื่นต่อเจ้าหน้าที่ผู้ทำคำสั่งภายใน <strong>15 วัน</strong> นับแต่วันที่ได้รับแจ้งคำสั่ง (เจ้าหน้าที่พิจารณาภายใน <strong>30 วัน</strong> ขยายได้อีกไม่เกิน <strong>30 วัน</strong>)</li>
+              <li><strong>การเพิกถอนคำสั่งทางปกครองที่ให้ประโยชน์ (มาตรา 49):</strong> ต้องกระทำภายใน <strong>90 วัน</strong> นับแต่ได้รู้ถึงเหตุที่จะให้เพิกถอน</li>
+              <li><strong>การแจ้งทางไปรษณีย์ลงทะเบียนตอบรับ:</strong> ให้ถือว่าได้รับแจ้งเมื่อครบกำหนด <strong>7 วัน</strong> สำหรับภายในประเทศ และ <strong>15 วัน</strong> สำหรับต่างประเทศ</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'law-4',
+        num: 'ฉบับที่ 4',
+        title: 'พ.ร.บ. มาตรฐานทางจริยธรรม พ.ศ. 2562',
+        questions: '3 ข้อ',
+        focus: 'มาตรฐานทางจริยธรรม 7 ประการ (มาตรา 5) นิยามเจ้าหน้าที่ของรัฐ องค์ประกอบและอำนาจหน้าที่ของคณะกรรมการมาตรฐานทางจริยธรรม (ก.ม.จ.)',
+        krisdikaUrl: 'https://www.krisdika.go.th/',
+        ratchakitchaUrl: 'https://ratchakitcha.soc.go.th/',
+        youtubeUrl: ytSearch('ติว ก.พ. พรบ มาตรฐานทางจริยธรรม 2562'),
+        summaryHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm">
+            <div><strong class="text-navy-900">ผู้รักษาการตามกฎหมาย:</strong> นายกรัฐมนตรี</div>
+            <div><strong class="text-navy-900">จำนวนข้อสอบ:</strong> 3 ข้อ (6 คะแนน)</div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">1. มาตรฐานทางจริยธรรม 7 ประการ (มาตรา 5 — ออกสอบทุกปี)</h4>
+            <ol class="list-decimal pl-5 space-y-1">
+              <li>ยึดมั่นในสถาบันหลักของประเทศ อันได้แก่ ชาติ ศาสนา พระมหากษัตริย์ และการปกครองระบอบประชาธิปไตยอันมีพระมหากษัตริย์ทรงเป็นประมุข</li>
+              <li>ซื่อสัตย์สุจริต มีจิตสำนึกที่ดี และรับผิดชอบต่อหน้าที่</li>
+              <li>กล้าตัดสินใจและกระทำในสิ่งที่ถูกต้องชอบธรรม</li>
+              <li>คิดถึงประโยชน์ส่วนรวมมากกว่าประโยชน์ส่วนตัว และมีจิตสาธารณะ</li>
+              <li>มุ่งผลสัมฤทธิ์ของงาน</li>
+              <li>ปฏิบัติหน้าที่อย่างเป็นธรรมและไม่เลือกปฏิบัติ</li>
+              <li>ดำรงตนเป็นแบบอย่างที่ดีและรักษาภาพลักษณ์ของทางราชการ</li>
+            </ol>
+            <h4 class="font-bold text-navy-900 pt-1">2. คณะกรรมการมาตรฐานทางจริยธรรม (ก.ม.จ.)</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>ประธานกรรมการ:</strong> นายกรัฐมนตรี (หรือรองนายกรัฐมนตรีซึ่งนายกรัฐมนตรีมอบหมาย)</li>
+              <li><strong>กรรมการและเลขานุการ:</strong> เลขาธิการ ก.พ. (สำนักงาน ก.พ. ทำหน้าที่เป็นหน่วยธุรการของ ก.ม.จ.)</li>
+              <li><strong>กรรมการผู้ทรงคุณวุฒิ:</strong> มีวาระการดำรงตำแหน่งคราวละ <strong>3 ปี</strong> (ดำรงตำแหน่งติดต่อกันได้ไม่เกิน 2 วาระ)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'law-5',
+        num: 'ฉบับที่ 5',
+        title: 'พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ พ.ศ. 2539',
+        questions: '2 ข้อ',
+        focus: 'การกระทำในการปฏิบัติหน้าที่ vs นอกหน้าที่ หลักเกณฑ์จงใจหรือประมาทเลินเล่ออย่างร้ายแรง การยื่นคำขอต่อหน่วยงาน (180 วัน) และอายุความไล่เบี้ย (1 ปี / 2 ปี)',
+        krisdikaUrl: 'https://www.krisdika.go.th/',
+        ratchakitchaUrl: 'https://ratchakitcha.soc.go.th/',
+        youtubeUrl: ytSearch('ติว ก.พ. พรบ ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539'),
+        summaryHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm">
+            <div><strong class="text-navy-900">ผู้รักษาการตามกฎหมาย:</strong> นายกรัฐมนตรี</div>
+            <div><strong class="text-navy-900">จำนวนข้อสอบ:</strong> 2 ข้อ (4 คะแนน)</div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">1. หลักการฟ้องคดีละเมิดของเจ้าหน้าที่</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>กรณีกระทำในการปฏิบัติหน้าที่ (มาตรา 5):</strong> ผู้เสียหายต้อง <strong>ฟ้องหน่วยงานของรัฐโดยตรง</strong> (ห้ามฟ้องเจ้าหน้าที่โดยตรง) หากเจ้าหน้าที่ไม่ได้สังกัดหน่วยงานของรัฐแห่งใด ให้ฟ้อง <strong>กระทรวงการคลัง</strong></li>
+              <li><strong>กรณีกระทำนอกเหนือการปฏิบัติหน้าที่ (มาตรา 6):</strong> ผู้เสียหายต้อง <strong>ฟ้องเจ้าหน้าที่เป็นการส่วนตัว</strong> (หน่วยงานของรัฐไม่ต้องรับผิด)</li>
+            </ul>
+            <h4 class="font-bold text-navy-900 pt-1">2. สิทธิไล่เบี้ยและอายุความสำคัญ</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>เงื่อนไขการไล่เบี้ย (มาตรา 8):</strong> หน่วยงานของรัฐจะเรียกให้เจ้าหน้าที่ชดใช้ค่าสินไหมทดแทนได้เฉพาะกรณีเจ้าหน้าที่กระทำไปด้วยความ <strong>จงใจ หรือประมาทเลินเล่ออย่างร้ายแรง</strong> เท่านั้น (ถ้าประมาทเลินเล่อธรรมดา ไล่เบี้ยไม่ได้)</li>
+              <li><strong>อายุความไล่เบี้ยกรณีหน่วยงานจ่ายเงินให้ผู้เสียหายไปแล้ว (มาตรา 9):</strong> อายุความ <strong>1 ปี</strong> นับแต่วันที่หน่วยงานของรัฐได้ใช้ค่าสินไหมทดแทนนั้นให้แก่ผู้เสียหาย</li>
+              <li><strong>อายุความกรณีเจ้าหน้าที่ทำละเมิดต่อหน่วยงานของรัฐโดยตรง (มาตรา 10):</strong> อายุความ <strong>2 ปี</strong> นับแต่วันที่หน่วยงานของรัฐรู้ถึงการละเมิดและรู้ตัวเจ้าหน้าที่ผู้จะพึงต้องใช้ค่าสินไหมทดแทน</li>
+              <li><strong>การยื่นคำขอต่อหน่วยงานของรัฐโดยไม่ฟ้องศาล (มาตรา 11):</strong> หน่วยงานต้องพิจารณาให้แล้วเสร็จภายใน <strong>180 วัน</strong> (ขยายได้อีกไม่เกิน <strong>180 วัน</strong>)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'law-6',
+        num: 'ฉบับที่ 6',
+        title: 'ประมวลกฎหมายอาญา ความผิดต่อตำแหน่งหน้าที่ราชการ (มาตรา 147–166)',
+        questions: '2 ข้อ',
+        focus: 'มาตรา 147 (ยักยอก) ม.148 (ข่มขืนใจ) ม.149 (เรียกรับสินบน) ม.151–152 ม.157 (ปฏิบัติหรือละเว้นโดยมิชอบ) และความแตกต่างระหว่างเจ้าพนักงานกับผู้สนับสนุน',
+        krisdikaUrl: 'https://www.krisdika.go.th/',
+        ratchakitchaUrl: 'https://ratchakitcha.soc.go.th/',
+        youtubeUrl: ytSearch('ติว ก.พ. ประมวลกฎหมายอาญา ความผิดต่อตำแหน่งหน้าที่ราชการ'),
+        summaryHtml: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm">
+            <div><strong class="text-navy-900">ขอบเขตเนื้อหา:</strong> ภาค 2 ลักษณะ 2 หมวด 2 (มาตรา 147–166)</div>
+            <div><strong class="text-navy-900">จำนวนข้อสอบ:</strong> 2 ข้อ (4 คะแนน)</div>
+          </div>
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">มาตราหลักที่ออกสอบบ่อยที่สุด</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>มาตรา 147 (เจ้าพนักงานยักยอกทรัพย์):</strong> เจ้าพนักงานมีหน้าที่ซื้อ ทำ จัดการ หรือรักษาทรัพย์ใด เบียดบังทรัพย์นั้นเป็นของตน หรือเป็นของผู้อื่นโดยทุจริต</li>
+              <li><strong>มาตรา 148 (เจ้าพนักงานใช้อำนาจในตำแหน่งโดยมิชอบ):</strong> ข่มขืนใจหรือจูงใจเพื่อให้บุคคลใดมอบให้หรือหามาให้ซึ่งทรัพย์สินหรือประโยชน์อื่นใดแก่ตนเองหรือผู้อื่น</li>
+              <li><strong>มาตรา 149 (เจ้าพนักงานเรียกรับสินบน):</strong> เรียก รับ หรือยอมจะรับทรัพย์สินหรือประโยชน์อื่นใดสำหรับตนเองหรือผู้อื่นโดยมิชอบ เพื่อกระทำการหรือไม่กระทำการอย่างใดในตำแหน่ง (ไม่ว่าการนั้นจะชอบหรือมิชอบด้วยหน้าที่ก็ตาม)</li>
+              <li><strong>มาตรา 151 (เจ้าพนักงานใช้อำนาจจัดการทรัพย์โดยทุจริต):</strong> มีหน้าที่ซื้อ ทำ จัดการ หรือรักษาทรัพย์ใด ใช้อำนาจในตำแหน่งโดยทุจริต อันเป็นการเสียหายแก่รัฐ เทศบาล สุขาภิบาล หรือเจ้าของทรัพย์นั้น</li>
+              <li><strong>มาตรา 152 (เจ้าพนักงานเข้ามีส่วนได้เสีย):</strong> มีหน้าที่จัดการหรือดูแลกิจการใด เข้ามีส่วนได้เสียเพื่อประโยชน์สำหรับตนเองหรือผู้อื่นเนื่องด้วยกิจการนั้น</li>
+              <li><strong>มาตรา 157 (เจ้าพนักงานปฏิบัติหรือละเว้นการปฏิบัติหน้าที่โดยมิชอบ):</strong> ปฏิบัติหรือละเว้นการปฏิบัติหน้าที่โดยมิชอบ เพื่อให้เกิดความเสียหายแก่ผู้หนึ่งผู้ใด หรือปฏิบัติหรือละเว้นการปฏิบัติหน้าที่โดยทุจริต</li>
+            </ul>
+            <p class="text-xs text-slate-600 bg-slate-100 p-2.5 rounded-lg"><strong>ข้อสังเกต:</strong> ผู้กระทำความผิดฐานเป็นตัวการในหมวดนี้ต้องเป็น <strong>"เจ้าพนักงาน"</strong> เท่านั้น หากบุคคลธรรมดาร่วมกระทำความผิดด้วยจะรับโทษในฐานะ <strong>"ผู้สนับสนุน"</strong></p>
+          </div>
+        `
+      }
+    ];
+
+    const MATH_RESOURCES = [
+      {
+        id: 'math-1',
+        title: 'เงื่อนไขสัญลักษณ์',
+        questions: '10 ข้อ',
+        priority: 'คะแนนสูงสุด (ต้องแม่น 100%)',
+        desc: 'กฎการเปลี่ยนเครื่องหมาย การยุบเครื่องหมาย การหาตัวเชื่อมและการเติมตัวแปรให้ครบ',
+        searchUrl: ytSearch('ติว ก.พ. เงื่อนไขสัญลักษณ์ พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-3">
+            <h4 class="font-bold text-navy-900">1. กฎการเปลี่ยนเครื่องหมายที่มีขีดฆ่า</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs sm:text-sm">
+              <div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200"><strong>A ≯ B</strong> (ไม่มากกว่า) เปลี่ยนเป็น <strong>A ≤ B</strong></div>
+              <div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200"><strong>A ≮ B</strong> (ไม่น้อยกว่า) เปลี่ยนเป็น <strong>A ≥ B</strong></div>
+              <div class="p-2.5 rounded-lg bg-blue-50 border border-blue-200"><strong>A ≠ B</strong> (ไม่เท่ากับ) เปลี่ยนเป็น <strong>A &gt; B หรือ A &lt; B</strong></div>
+            </div>
+            <h4 class="font-bold text-navy-900">2. กฎการยุบเครื่องหมาย (เมื่อเครื่องหมายชี้ไปทางเดียวกัน)</h4>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>เจอ <strong>&gt;</strong> กับ <strong>≥</strong> หรือ <strong>=</strong> ให้ยุบเป็น <strong>&gt;</strong> (เครื่องหมายเปิดชนะเสมอ)</li>
+              <li>เจอ <strong>≥</strong> กับ <strong>≥</strong> หรือ <strong>=</strong> ให้ยุบเป็น <strong>≥</strong></li>
+              <li>หากเครื่องหมาย <strong>สวนทางกัน</strong> (เช่น A &gt; B &lt; C) สรุปความสัมพันธ์ไม่ได้ ให้ตอบ <strong>"ไม่แน่ชัด"</strong> ทันที</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'math-2',
+        title: 'อนุกรม',
+        questions: '5 ข้อ',
+        priority: 'หัวข้อหลักเก็บคะแนน',
+        desc: 'อนุกรมเพิ่ม-ลดหลายชั้น คูณ-หาร ยกกำลัง อนุกรมซ้อน อนุกรมเศษส่วน และอนุกรมสะสม',
+        searchUrl: ytSearch('ติว ก.พ. อนุกรม พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">ลำดับการตรวจสอบอนุกรม 5 ขั้นตอน</h4>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li><strong>ดูจำนวนพจน์:</strong> ถ้ามี 7 พจน์ขึ้นไป ให้สงสัย <strong>อนุกรมซ้อน (เว้น 1 หรือเว้น 2 ตัว)</strong> เป็นอันดับแรก</li>
+              <li><strong>ดูอัตราการเพิ่ม-ลด:</strong> ถ้าเพิ่มช้าๆ ให้ตีแฉกหาผลต่างชั้นที่ 1, ชั้นที่ 2, ชั้นที่ 3</li>
+              <li><strong>ถ้าเพิ่มแบบก้าวกระโดด:</strong> ให้เช็กการคูณ การยกกำลัง (n², n³) หรือบวกเลขสะสม 2–3 ตัวหน้า (Fibonacci)</li>
+              <li><strong>อนุกรมเศษส่วน:</strong> ให้แยกคิดตัวเศษกับตัวส่วนคนละชุด หรือดูความสัมพันธ์ไขว้ระหว่างเศษกับส่วน</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        id: 'math-3',
+        title: 'ตารางข้อมูล',
+        questions: '5 ข้อ',
+        priority: 'หัวข้อหลักเก็บคะแนน',
+        desc: 'สูตรร้อยละ (%) อัตราการเพิ่ม-ลด อัตราส่วน ค่าเฉลี่ย และเทคนิคการประมาณค่าตัดเลขไว',
+        searchUrl: ytSearch('ติว ก.พ. ตารางข้อมูล พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">สูตรคำนวณตารางที่ออกสอบทุกปี</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>A คิดเป็นร้อยละเท่าใดของ B:</strong> <code>(A ÷ B) × 100</code></li>
+              <li><strong>อัตราการเพิ่มขึ้นหรือลดลง (%):</strong> <code>(|ค่าใหม่ - ค่าเก่า| ÷ ค่าเก่า) × 100</code> (ตัวหารต้องเป็นค่าปีฐาน/ค่าเก่าเสมอ)</li>
+              <li><strong>ค่าเฉลี่ย:</strong> <code>ผลรวมข้อมูลทั้งหมด ÷ จำนวนรายการ</code></li>
+              <li><strong>เทคนิคตัดเลข:</strong> ให้ปัดเศษทศนิยมและตัดศูนย์หลังตัวเลขทั้งตัวเศษและตัวส่วนในจำนวนหลักที่เท่ากันก่อนหาร เพื่อประหยัดเวลา</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'math-4',
+        title: 'เงื่อนไขภาษา',
+        questions: '5 ข้อ',
+        priority: 'หัวข้อหลักเก็บคะแนน',
+        desc: 'การสร้างตารางตรรกศาสตร์ 2 มิติ จัดกลุ่มข้อมูล และเริ่มวิเคราะห์จากเงื่อนไขที่ชัดเจนที่สุดก่อน',
+        searchUrl: ytSearch('ติว ก.พ. เงื่อนไขภาษา พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">หลักการสร้างตารางเงื่อนไขภาษาให้ไม่สับสน</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li>อ่านภาพรวมทั้งหมด 1 รอบ แล้วตั้งตารางโดยเอา <strong>ชื่อคน</strong> เป็นแนวตั้ง และ <strong>คุณสมบัติ/สิ่งของ/สถานที่</strong> เป็นแนวนอน</li>
+              <li>ลงข้อมูลจาก <strong>เงื่อนไขที่ระบุเจาะจงแน่นอน</strong> (เช่น "ก. ขับรถสีแดง") ลงในตารางก่อนเสมอ</li>
+              <li>ใช้เครื่องหมาย <strong>✓</strong> สำหรับช่องที่ใช่ และ <strong>✗</strong> สำหรับช่องที่ไม่ใช่ เพื่อตัดตัวเลือกที่เหลือโดยอัตโนมัติ</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'math-5',
+        title: 'อุปมาอุปไมย',
+        questions: '5 ข้อ',
+        priority: 'วิเคราะห์ความสัมพันธ์คู่คำ',
+        desc: 'วิเคราะห์ความสัมพันธ์คู่คำ (เหตุ-ผล ส่วนย่อย-ส่วนรวม หน้าที่ ลักษณะ คำตรงข้าม)',
+        searchUrl: ytSearch('ติว ก.พ. อุปมาอุปไมย พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">เทคนิคเชื่อมคู่คำอุปมาอุปไมย</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li>แต่งประโยคสั้นๆ เชื่อมคำหน้ากับคำหลังให้ชัดเจน เช่น <strong>"ปากกา ใช้สำหรับ เขียน"</strong> แล้วนำประโยคเดียวกันไปแทนค่าในตัวเลือก</li>
+              <li>ระวัง <strong>ทิศทางของคู่คำ (หน้า → หลัง)</strong> ต้องเรียงลำดับเหมือนโจทย์ทุกประการ (เช่น เหตุ → ผล ต้องคู่กับ เหตุ → ผล ห้ามสลับเป็น ผล → เหตุ)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'math-6',
+        title: 'คณิตศาสตร์ทั่วไป',
+        questions: '4 ข้อ',
+        priority: 'คำนวณพื้นฐาน',
+        desc: 'สมการอายุ อัตราเร็ว-ระยะทาง-เวลา บัญญัติไตรยางศ์ ห.ร.ม./ค.ร.น. กำไร-ขาดทุน และความน่าจะเป็น',
+        searchUrl: ytSearch('ติว ก.พ. คณิตศาสตร์ทั่วไป พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">สูตรสำคัญคณิตศาสตร์ทั่วไป</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>อัตราเร็ว-ระยะทาง-เวลา:</strong> <code>ระยะทาง (S) = อัตราเร็ว (V) × เวลา (T)</code></li>
+              <li><strong>การจับมือ / เส้นทแยงมุม:</strong> จับมือกันทั้งหมด = <code>n(n - 1) ÷ 2</code> ครั้ง</li>
+              <li><strong>การนับขาสัตว์:</strong> สมมติให้เป็นสัตว์ขาเยอะทั้งหมดแล้วลบด้วยขาจริง หารด้วยผลต่างขาสัตว์ 2 ชนิด จะได้จำนวนสัตว์ขาน้อยทันที</li>
+              <li><strong>ค.ร.น. / ห.ร.ม.:</strong> โจทย์ถาม "พบกันพร้อมกันอีกเมื่อไหร่" ใช้ <strong>ค.ร.น.</strong> / โจทย์ถาม "แบ่งให้ได้มากที่สุดเท่าๆ กัน" ใช้ <strong>ห.ร.ม.</strong></li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'math-7',
+        title: 'โอเปอร์เรต',
+        questions: '1 ข้อ',
+        priority: 'จับรูปแบบตัวเลข',
+        desc: 'หาความสัมพันธ์ทางคณิตศาสตร์ (+, -, ×, ÷, ยกกำลัง) ระหว่างตัวเลขหน้ากับหลังเครื่องหมาย',
+        searchUrl: ytSearch('ติว ก.พ. โอเปอร์เรต พื้นฐาน โจทย์ PDF'),
+        formulaHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">วิธีหาความสัมพันธ์โจทย์ โอเปอร์เรต (A * B = C)</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li>รูปแบบที่พบบ่อย: <code>(A + B) × ตัวคงที่</code>, <code>A² ± B</code>, <code>(A × B) ± (A + B)</code></li>
+              <li>ความสัมพันธ์ที่คิดได้ต้องใช้ได้จริงกับ <strong>ทุกสมการตัวอย่าง</strong> ที่โจทย์ให้มา (ทั้งบรรทัดที่ 1 และบรรทัดที่ 2) ก่อนนำไปใช้หาคำตอบ</li>
+            </ul>
+          </div>
+        `
+      }
+    ];
+
+    const LANG_RESOURCES = [
+      {
+        id: 'lang-1',
+        subject: 'วิชาภาษาไทย',
+        badgeColor: 'bg-sky-100 text-sky-800',
+        title: 'การเรียงประโยค / ประโยคสนทนา',
+        questions: '5 ข้อ',
+        desc: 'เทคนิคสังเกตคำเชื่อม (ดังนั้น อย่างไรก็ตาม นอกจากนี้) และลำดับประโยคเปิด-ขยาย-สรุป',
+        btnLabel: 'ค้นหาคลิปเทคนิคการเรียงประโยค',
+        url: ytSearch('ติว ก.พ. ภาษาไทย เทคนิคการเรียงประโยค'),
+        summaryHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">เทคนิคทำข้อสอบการเรียงลำดับประโยค (5 ข้อ) ให้ได้เต็ม</h4>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li><strong>หาประโยคเปิด (ประโยคที่ 1) ให้เจอ:</strong> มักเป็นประโยคแนะนำหัวข้อ คำนิยาม หรือคำนามทั่วไป และ <strong>ห้ามขึ้นต้นด้วยคำเชื่อม</strong> (เช่น ดังนั้น, เพราะฉะนั้น, นอกจากนี้, อย่างไรก็ตาม, แต่, หรือคำสรรพนาม "มัน, พวกเขา, สิ่งนี้")</li>
+              <li><strong>จับคู่ประโยคเชื่อมเหตุและผล:</strong> สังเกตคำเชื่อมที่เป็นคู่กัน เช่น <em>"นอกจาก...แล้ว ยัง..."</em>, <em>"ไม่เพียงแต่...เท่านั้น แต่ยัง..."</em></li>
+              <li><strong>หาประโยคปิดท้าย (ประโยคสรุป):</strong> มักมีคำว่า <em>"ดังนั้น", "จึง", "ด้วยเหตุนี้", "กล่าวโดยสรุป", "ส่งผลให้"</em></li>
+              <li><strong>เช็กจากตัวเลือก:</strong> เมื่อหาประโยคที่ 1 และประโยคสุดท้ายได้แล้ว ให้ตัดตัวเลือกที่ไม่ตรงออกทันที จะเหลือคำตอบที่ถูกต้องภายในไม่กี่วินาที</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        id: 'lang-2',
+        subject: 'วิชาภาษาไทย',
+        badgeColor: 'bg-sky-100 text-sky-800',
+        title: 'บทความสั้นและบทความยาว',
+        questions: '10 ข้อ (สั้น 5 + ยาว 5)',
+        desc: 'เทคนิคตีความเฉพาะขอบเขตข้อความที่ปรากฏ อ่านคำถามก่อนอ่านเนื้อเรื่อง และฝึกอ่านบนหน้าจอ',
+        btnLabel: 'ค้นหาคลิปเทคนิคบทความสั้น-ยาว',
+        url: ytSearch('ติว ก.พ. ภาษาไทย เทคนิค บทความสั้น บทความยาว'),
+        summaryHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">กฎเหล็ก 4 ข้อในการทำบทความสั้น-ยาว (10 ข้อ) บนหน้าจอคอมพิวเตอร์</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>อ่านคำถามก่อนอ่านบทความเสมอ:</strong> เพื่อกำหนดเป้าหมายว่าโจทย์ถามหาอะไร (สาระสำคัญ, ข้อใดกล่าวถูกต้อง, ข้อใดไม่อาจสรุปได้, หรือเจตนาของผู้เขียน)</li>
+              <li><strong>ห้ามใช้ความรู้ส่วนตัวมาตัดสิน:</strong> ข้อสรุปที่ถูกต้องจะต้องอ้างอิงได้จากข้อความที่ปรากฏในบทความเท่านั้น แม้ความจริงภายนอกจะถูกแต่ถ้าในบทความไม่ได้กล่าวถึง ถือว่า <strong>สรุปไม่ได้</strong></li>
+              <li><strong>ระวังคำเหมารวมสุดโต่งในตัวเลือก:</strong> ตัวเลือกที่มีคำว่า <em>"ทั้งหมด, เสมอ, เท่านั้น, ทุกแห่ง, ไม่มีทาง"</em> มักเป็นตัวเลือกหลอก (ยกเว้นในบทความจะระบุคำนั้นไว้ตรงๆ)</li>
+              <li><strong>วิธีหาใจความสำคัญ (Main Idea):</strong> ให้ตัดส่วนขยาย ตัวอย่าง สถิติ และคำเปรียบเทียบออก เหลือเฉพาะประโยคที่เป็นแก่นหลักของย่อหน้า (มักอยู่ประโยคแรกหรือประโยคสุดท้ายของย่อหน้า)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'lang-3',
+        subject: 'วิชาภาษาอังกฤษ',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        title: 'ประโยคสนทนา (บทสนทนาทั่วไป)',
+        questions: '5 ข้อ',
+        desc: 'บทสนทนาในที่ทำงาน การโทรศัพท์ การนัดหมาย การขอความช่วยเหลือ และสำนวนตอบรับ',
+        btnLabel: 'ค้นหาคลิปติวบทสนทนา ก.พ.',
+        url: ytSearch('ติว ก.พ. อังกฤษ ประโยคสนทนา'),
+        summaryHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">โครงสร้างบทสนทนาที่ออกสอบบ่อยใน ก.พ. (5 ข้อ)</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>ดูความสัมพันธ์ของผู้พูด:</strong> เช่น หัวหน้ากับลูกน้อง (ใช้ภาษาสุภาพทางการ Could you..., Would you mind...) หรือเพื่อนร่วมงาน</li>
+              <li><strong>สังเกตประโยคก่อนหน้าและประโยคถัดไป:</strong> คำตอบต้องเชื่อมโยงกับประโยคข้างล่างที่คู่สนทนาตอบกลับมาเสมอ</li>
+              <li><strong>สำนวนตอบรับคำขอบคุณและคำขอโทษ:</strong> เช่น <em>You're welcome / Don't mention it / My pleasure / Never mind / No problem</em></li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'lang-4',
+        subject: 'วิชาภาษาอังกฤษ',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        title: 'คลังศัพท์ ก.พ. ออกบ่อย & สำนวน Idioms',
+        questions: '5 ข้อ',
+        desc: 'คำศัพท์หมวดสำนักงาน ธุรกิจ ข่าวทั่วไป สำนวนที่ออกสอบซ้ำ และการเดาศัพท์จากบริบท',
+        btnLabel: 'ค้นหาคลังศัพท์ ก.พ. ออกบ่อย & Idioms',
+        url: ytSearch('คำศัพท์ ก.พ. ออกบ่อย Idioms'),
+        summaryHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">เทคนิคทำพาร์ทคำศัพท์และสำนวน (5 ข้อ)</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>ดูบริบทเชิงบวกหรือลบ (Context Clues):</strong> อ่านทั้งประโยคเพื่อดูว่าช่องว่างต้องการคำที่มีความหมายในแง่บวกหรือแง่ลบ แล้วตัดตัวเลือกที่มีความหมายตรงข้ามออก</li>
+              <li><strong>หมวดศัพท์ที่ออกสอบซ้ำทุกปี:</strong> ศัพท์สำนักงานและบริหาร (เช่น <em>implement, policy, regulation, postpone, cancel, recruit, candidate, mandatory, efficient</em>)</li>
+              <li><strong>สำนวน (Idioms) ยอดนิยม:</strong> เช่น <em>call it a day</em> (เลิกงาน), <em>under the weather</em> (ไม่สบาย), <em>piece of cake</em> (เรื่องง่าย), <em>in the red</em> (ขาดทุน)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'lang-5',
+        subject: 'วิชาภาษาอังกฤษ',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        title: 'โครงสร้างประโยค (Grammar พื้นฐาน)',
+        questions: '5 ข้อ',
+        desc: 'ชนิดของคำ กาลเวลาหลัก 4 รูปแบบ ความสอดคล้องของประธาน-กริยา ประโยคเงื่อนไข และคำเชื่อม',
+        btnLabel: 'ค้นหาคลิปสรุป Grammar พื้นฐาน ก.พ.',
+        url: ytSearch('ติว ก.พ. อังกฤษ Grammar พื้นฐาน'),
+        summaryHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">สรุปหัวใจ Grammar 4 เรื่องที่ออกสอบ ก.พ. แน่นอน (5 ข้อ)</h4>
+            <ol class="list-decimal pl-5 space-y-1.5">
+              <li><strong>Part of Speech (ดูตำแหน่งคำจากคำลงท้าย Suffix):</strong> คำนาม (<em>-tion, -ment, -ness, -ity</em>), คำคุณศัพท์ (<em>-ful, -less, -ous, -able, -ive</em> ขยายนาม), กริยาวิเศษณ์ (<em>-ly</em> ขยายกริยา)</li>
+              <li><strong>Subject-Verb Agreement:</strong> ประธานเอกพจน์ กริยาเติม s/es | คำบอกปริมาณ <em>Each, Every, Someone, Everyone, Neither, Either</em> ใช้กริยาเอกพจน์เสมอ</li>
+              <li><strong>If-Clause (ประโยคเงื่อนไข 3 แบบ):</strong>
+                <br>• แบบที่ 1 (เป็นไปได้): <code>If + V.1, will + V.inf</code>
+                <br>• แบบที่ 2 (ตรงข้ามปัจจุบัน): <code>If + V.2 (were), would + V.inf</code>
+                <br>• แบบที่ 3 (ตรงข้ามอดีต): <code>If + had + V.3, would have + V.3</code>
+              </li>
+              <li><strong>คำเชื่อม (Conjunction):</strong> แสดงเหตุผล (<em>because, since, as</em> + ประโยค / <em>because of, due to</em> + คำนาม) | แสดงความขัดแย้ง (<em>although, though</em> + ประโยค / <em>despite, in spite of</em> + คำนาม)</li>
+            </ol>
+          </div>
+        `
+      },
+      {
+        id: 'lang-6',
+        subject: 'วิชาภาษาอังกฤษ',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        title: 'อ่านทำความเข้าใจเนื้อเรื่อง & ข่าวสั้น',
+        questions: '10 ข้อ (คะแนนใหญ่)',
+        desc: 'ฝึกอ่านข่าวสั้นภาษาอังกฤษ ประกาศ และอีเมล เพื่อจับใจความสำคัญและหาคำตอบจากคำสำคัญ',
+        btnLabel: 'เปิดเว็บ Bangkok Post Learning',
+        url: 'https://www.bangkokpost.com/learning',
+        summaryHtml: `
+          <div class="space-y-2.5">
+            <h4 class="font-bold text-navy-900">เทคนิคเก็บคะแนน Reading 10 ข้อให้ผ่านเกณฑ์ 50% สบายๆ</h4>
+            <ul class="list-disc pl-5 space-y-1.5">
+              <li><strong>ไม่ต้องแปลทุกคำ:</strong> ให้กวาดสายตาหาคำสำคัญ (Keyword เช่น ชื่อคน ตัวเลข วันที่ สถานที่) จากคำถาม แล้วไปเทียบกับบรรทัดที่มีคำนั้นในเนื้อเรื่อง</li>
+              <li><strong>คำถามถาม Main Idea / Title / Purpose:</strong> ให้ดูประโยคแรกของย่อหน้าแรกและประโยคสรุปของย่อหน้าสุดท้าย</li>
+              <li><strong>คำถาม Reference (คำว่า it, they, this, those หมายถึงอะไร):</strong> ให้ย้อนกลับไปอ่านคำนามที่อยู่ <strong>ข้างหน้า</strong> คำสรรพนามนั้น 1–2 ประโยค (เช็กเอกพจน์/พหูพจน์ให้ตรงกัน)</li>
+            </ul>
+          </div>
+        `
+      },
+      {
+        id: 'lang-7',
+        subject: 'วิชาภาษาอังกฤษ',
+        badgeColor: 'bg-indigo-100 text-indigo-800',
+        title: 'พจนานุกรมเช็กคำศัพท์และตัวอย่างประโยค',
+        questions: 'เครื่องมือเสริม',
+        desc: 'ใช้ตรวจสอบความหมาย ชนิดของคำ และตัวอย่างการใช้สำนวนภาษาอังกฤษที่พบในข้อสอบเก่า',
+        btnLabel: 'เปิดพจนานุกรม Cambridge Dictionary',
+        url: 'https://dictionary.cambridge.org/'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. ข้อมูลตารางอ่านหนังสือครบ 4 เดือน (ธันวาคม 2569 – มีนาคม 2570)
+    // -------------------------------------------------------------------------
+    const SCHEDULE_DATA = {
+      dec: {
+        name: 'ธันวาคม 2569',
+        goal: 'เป้าหมายเดือนธันวาคม 2569: ปูพื้นฐานจากศูนย์ เก็บกฎหมาย 3 ฉบับหลัก (18 ข้อ) และคณิตศาสตร์กลุ่มทำคะแนนหลัก (30 ข้อ) ให้จบภายในสิ้นเดือน',
+        days: [
+          { id: 'dec-01', month: 'dec', week: 1, date: 'อ. 1 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): เริ่มจากศูนย์ เงื่อนไขสัญลักษณ์ — เครื่องหมายพื้นฐาน กฎการเปลี่ยน/ยุบเครื่องหมาย + ฝึกเชื่อมตัวแปร 5 ข้อ', 'อังกฤษ (30 น.): ท่องศัพท์พื้นฐานหมวดสำนักงาน/การทำงาน 15 คำ + จดลงสมุด'], summaryId: 'math-1', links: [{ label: 'เงื่อนไขสัญลักษณ์พื้นฐาน', url: ytSearch('ติว ก.พ. เงื่อนไขสัญลักษณ์ พื้นฐาน โจทย์ PDF') }, { label: 'คลังศัพท์ ก.พ. ออกบ่อย', url: ytSearch('คำศัพท์ ก.พ. ออกบ่อย Idioms') }] },
+          { id: 'dec-02', month: 'dec', week: 1, date: 'พ. 2 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): เริ่ม พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน 2534 — ภาพรวม 3 ส่วน + เจาะลึกส่วนกลาง (สำนักนายกฯ กระทรวง ทบวง กรม)', 'อังกฤษ (30 น.): ทบทวนศัพท์เมื่อวาน + ท่องเพิ่ม 15 คำ'], summaryId: 'law-1', links: [{ label: 'พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน 2534', url: ytSearch('ติว ก.พ. พรบ ระเบียบบริหารราชการแผ่นดิน 2534') }] },
+          { id: 'dec-03', month: 'dec', week: 1, date: 'พฤ. 3 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): เงื่อนไขสัญลักษณ์ (ต่อ) — ฝึกหาตัวเชื่อม 2 บรรทัด เติมตัวแปร + ทำโจทย์ระดับง่าย 2 ชุด (10 ข้อ)', 'อังกฤษ (30 น.): ทบทวนศัพท์สะสม + อ่านตัวอย่างบทสนทนาในที่ทำงาน 5 บท'], summaryId: 'math-1', links: [{ label: 'ตะลุยโจทย์เงื่อนไขสัญลักษณ์', url: ytSearch('ตะลุยโจทย์ เงื่อนไขสัญลักษณ์ ก.พ.') }] },
+          { id: 'dec-04', month: 'dec', week: 1, date: 'ศ. 4 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): วาดผังโครงสร้างราชการส่วนกลางลงกระดาษ 1 หน้า + สรุปกฎการยุบเครื่องหมายเงื่อนไขสัญลักษณ์ + เก็บตกจุดที่ค้าง'], summaryId: 'law-1', links: [{ label: 'สรุปผังราชการส่วนกลาง', url: ytSearch('สรุป พรบ ระเบียบบริหารราชการแผ่นดิน 2534') }] },
+          { id: 'dec-05', month: 'dec', week: 1, date: 'ส. 5 ธ.ค. 69', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ตะลุยโจทย์เงื่อนไขสัญลักษณ์ระดับกลาง 5 ชุด (25 ข้อ) เน้นความแม่นยำ 100%', 'รอบบ่าย (2 ชม.): อ่านต่อ พ.ร.บ. ระเบียบฯ ส่วนภูมิภาค (จังหวัด อำเภอ ผู้ว่าฯ นายอำเภอ) 1 ชม. + ฝึกโจทย์บทสนทนาอังกฤษ 15 ข้อ 1 ชม.'], summaryId: 'law-1', links: [{ label: 'ติวส่วนภูมิภาค พ.ร.บ. ระเบียบฯ', url: ytSearch('ติว ก.พ. พรบ ระเบียบบริหารราชการแผ่นดิน ส่วนภูมิภาค') }] },
+          { id: 'dec-06', month: 'dec', week: 1, date: 'อา. 6 ธ.ค. 69', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ซ้อมสอบบนหน้าจอ', tasks: ['รอบเช้า (2 ชม.): จับเวลาทำข้อสอบรวมบนหน้าจอคอมพิวเตอร์ (เงื่อนไขสัญลักษณ์ 20 ข้อ + กฎหมายส่วนกลาง-ภูมิภาค 25 ข้อ)', 'รอบบ่าย (1.5 ชม.): เฉลยละเอียด จดข้อที่ผิดลงสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [{ label: 'ระบบเรียนรู้ด้วยตนเอง ก.พ.', url: 'https://e-learning.ocsc.go.th/' }] },
+          // สัปดาห์ 2
+          { id: 'dec-07', month: 'dec', week: 2, date: 'จ. 7 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน 2534 (จบ) — ส่วนท้องถิ่น การรักษาราชการแทน การปฏิบัติราชการแทน และ ก.พ.ร.', 'อังกฤษ (30 น.): ท่องศัพท์เพิ่ม 15 คำ + ทบทวนศัพท์สัปดาห์ที่ 1'], summaryId: 'law-1', links: [{ label: 'การรักษาราชการแทน vs ปฏิบัติราชการแทน', url: ytSearch('รักษาราชการแทน ปฏิบัติราชการแทน ก.พ.') }] },
+          { id: 'dec-08', month: 'dec', week: 2, date: 'อ. 8 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): เริ่มจากศูนย์ อนุกรม (5 ข้อ) — ผลต่างชั้นเดียว/หลายชั้น คูณ/หาร ยกกำลัง + ฝึกทำ 15 ข้อ', 'อังกฤษ (30 น.): ทบทวนศัพท์ + ท่องเพิ่ม 15 คำ'], summaryId: 'math-2', links: [{ label: 'ติวอนุกรมพื้นฐาน + โจทย์ PDF', url: ytSearch('ติว ก.พ. อนุกรม พื้นฐาน โจทย์ PDF') }] },
+          { id: 'dec-09', month: 'dec', week: 2, date: 'พ. 9 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): เริ่ม พ.ร.ฎ. ว่าด้วยหลักเกณฑ์และวิธีการบริหารกิจการบ้านเมืองที่ดี 2546 — เป้าหมาย 7 ประการ (มาตรา 6)', 'อังกฤษ (30 น.): ฝึกโจทย์เติมคำศัพท์ในช่องว่าง 10 ข้อ'], summaryId: 'law-2', links: [{ label: 'พ.ร.ฎ. บริหารกิจการบ้านเมืองที่ดี 2546', url: ytSearch('ติว ก.พ. พรฎ บริหารกิจการบ้านเมืองที่ดี 2546') }] },
+          { id: 'dec-10', month: 'dec', week: 2, date: 'พฤ. 10 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): อนุกรมซ้อน เศษส่วน สะสม + เริ่มจากศูนย์ โอเปอร์เรต (1 ข้อ) ฝึกจับรูปแบบตัวเลข 15 ข้อ', 'อังกฤษ (30 น.): ทบทวนคำศัพท์สะสมทั้งหมด'], summaryId: 'math-7', links: [{ label: 'ติวโอเปอร์เรตพื้นฐาน + โจทย์ PDF', url: ytSearch('ติว ก.พ. โอเปอร์เรต พื้นฐาน โจทย์ PDF') }] },
+          { id: 'dec-11', month: 'dec', week: 2, date: 'ศ. 11 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): ทำตารางเทียบ "การรักษาราชการแทน vs การปฏิบัติราชการแทน" + สรุปเป้าหมาย 7 ประการของ พ.ร.ฎ. บ้านเมืองที่ดีฯ'], summaryId: 'law-2', links: [{ label: 'สรุป พ.ร.ฎ. บ้านเมืองที่ดีฯ', url: ytSearch('สรุป พรฎ บริหารกิจการบ้านเมืองที่ดี 2546 ก.พ.') }] },
+          { id: 'dec-12', month: 'dec', week: 2, date: 'ส. 12 ธ.ค. 69', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ตะลุยโจทย์อนุกรม 30 ข้อ + โอเปอร์เรต 10 ข้อ แบบจับเวลาข้อละไม่เกิน 1.5 นาที', 'รอบบ่าย (2 ชม.): อ่าน พ.ร.ฎ. บ้านเมืองที่ดีฯ จนจบ (ตัวเลขระยะเวลาแผนปฏิบัติราชการ) + ทำข้อสอบ พ.ร.บ. ระเบียบบริหารฯ 30 ข้อ'], summaryId: 'law-2', links: [{ label: 'ตะลุยโจทย์อนุกรม ก.พ.', url: ytSearch('ตะลุยโจทย์ อนุกรม ก.พ.') }] },
+          { id: 'dec-13', month: 'dec', week: 2, date: 'อา. 13 ธ.ค. 69', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ซ้อมสอบบนหน้าจอ', tasks: ['รอบเช้า (2 ชม.): จับเวลาทำข้อสอบรวมบนหน้าจอ (เงื่อนไขสัญลักษณ์ + อนุกรม + กฎหมาย 2 ฉบับแรก รวม 45 ข้อ)', 'รอบบ่าย (1.5 ชม.): เฉลยละเอียด + อัปเดตสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [{ label: 'แนวข้อสอบ พ.ร.ฎ. บ้านเมืองที่ดีฯ', url: ytSearch('แนวข้อสอบ พรฎ บริหารกิจการบ้านเมืองที่ดี 2546') }] },
+          // สัปดาห์ 3
+          { id: 'dec-14', month: 'dec', week: 3, date: 'จ. 14 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): เริ่ม พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง 2539 — ข้อยกเว้นไม่ใช้บังคับ 9 องค์กร นิยาม "กฎ" กับ "คำสั่งทางปกครอง"', 'อังกฤษ (30 น.): ท่องศัพท์เพิ่ม 15 คำ'], summaryId: 'law-3', links: [{ label: 'พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง 2539', url: ytSearch('ติว ก.พ. พรบ วิธีปฏิบัติราชการทางปกครอง 2539') }] },
+          { id: 'dec-15', month: 'dec', week: 3, date: 'อ. 15 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): เริ่มจากศูนย์ เงื่อนไขภาษา (5 ข้อ) — วิธีสร้างตารางตรรกศาสตร์ 2 มิติ และเทคนิคตัดตัวเลือก + ฝึกทำ 2 ชุด (10 ข้อ)', 'อังกฤษ (30 น.): ทบทวนศัพท์ + ท่องเพิ่ม 15 คำ'], summaryId: 'math-4', links: [{ label: 'ติวเงื่อนไขภาษาพื้นฐาน + โจทย์ PDF', url: ytSearch('ติว ก.พ. เงื่อนไขภาษา พื้นฐาน โจทย์ PDF') }] },
+          { id: 'dec-16', month: 'dec', week: 3, date: 'พ. 16 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): พ.ร.บ. วิธีปฏิบัติฯ (ต่อ) — เจ้าหน้าที่ผู้มีอำนาจพิจารณา (เหตุต้องห้าม/คัดค้าน) คู่กรณี และรูปแบบคำสั่งทางปกครอง', 'อังกฤษ (30 น.): ฝึกอ่านข่าวสั้นภาษาอังกฤษ 2 เรื่อง'], summaryId: 'law-3', links: [{ label: 'เปิดเว็บ Bangkok Post Learning', url: 'https://www.bangkokpost.com/learning' }] },
+          { id: 'dec-17', month: 'dec', week: 3, date: 'พฤ. 17 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): เริ่มจากศูนย์ ตารางข้อมูล (5 ข้อ) — สูตรร้อยละ (%) อัตราการเพิ่ม-ลด อัตราส่วน ค่าเฉลี่ย + ฝึกอ่านตาราง 2 ชุด (10 ข้อ)', 'อังกฤษ (30 น.): ทบทวนคำศัพท์สะสม'], summaryId: 'math-3', links: [{ label: 'ติวตารางข้อมูลพื้นฐาน + โจทย์ PDF', url: ytSearch('ติว ก.พ. ตารางข้อมูล พื้นฐาน โจทย์ PDF') }] },
+          { id: 'dec-18', month: 'dec', week: 3, date: 'ศ. 18 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): สรุปข้อยกเว้นไม่ใช้บังคับ พ.ร.บ. วิธีปฏิบัติฯ + จดสูตรลัดคำนวณร้อยละและเทคนิคตัดเลขในโจทย์ตาราง'], summaryId: 'law-3', links: [{ label: 'สรุป พ.ร.บ. วิธีปฏิบัติฯ ก.พ.', url: ytSearch('สรุป พรบ วิธีปฏิบัติราชการทางปกครอง 2539 ก.พ.') }] },
+          { id: 'dec-19', month: 'dec', week: 3, date: 'ส. 19 ธ.ค. 69', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ฝึกโจทย์เงื่อนไขภาษา 3 ชุด + โจทย์ตาราง 3 ชุด (รวม 30 ข้อ)', 'รอบบ่าย (2 ชม.): อ่าน พ.ร.บ. วิธีปฏิบัติฯ จนจบ (การอุทธรณ์ 15 วัน การเพิกถอน การบังคับทางปกครอง) + ทำโจทย์ท้ายบท 30 ข้อ'], summaryId: 'law-3', links: [{ label: 'ตะลุยโจทย์ตาราง & เงื่อนไขภาษา', url: ytSearch('ตะลุยโจทย์ ตาราง เงื่อนไขภาษา ก.พ.') }] },
+          { id: 'dec-20', month: 'dec', week: 3, date: 'อา. 20 ธ.ค. 69', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ซ้อมสอบบนหน้าจอ', tasks: ['รอบเช้า (2 ชม.): จับเวลาทำข้อสอบรวมบนหน้าจอ (เงื่อนไขภาษา + ตาราง + พ.ร.บ. วิธีปฏิบัติฯ รวม 40 ข้อ)', 'รอบบ่าย (1.5 ชม.): เฉลยละเอียด + อัปเดตสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [{ label: 'แนวข้อสอบ พ.ร.บ. วิธีปฏิบัติฯ', url: ytSearch('แนวข้อสอบ พรบ วิธีปฏิบัติราชการทางปกครอง 2539') }] },
+          // สัปดาห์ 4
+          { id: 'dec-21', month: 'dec', week: 4, date: 'จ. 21 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): ทบทวนรอบที่ 2 — สร้างตารางเทียบ "ผู้รักษาการตามกฎหมาย" และ "กรอบระยะเวลา (15 วัน 30 วัน 90 วัน 1 ปี 4 ปี)" ของทั้ง 3 ฉบับ', 'อังกฤษ (30 น.): ท่องศัพท์เพิ่ม 15 คำ'], links: [{ label: 'สรุปรวมกฎหมาย 3 ฉบับหลัก ก.พ.', url: ytSearch('สรุปกฎหมาย ก.พ. 3 ฉบับหลัก') }] },
+          { id: 'dec-22', month: 'dec', week: 4, date: 'อ. 22 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): เริ่มจากศูนย์ คณิตศาสตร์ทั่วไป (4 ข้อ) ตอนที่ 1 — สมการอายุ อัตราเร็ว-ระยะทาง-เวลา บัญญัติไตรยางศ์ + ฝึกทำ 15 ข้อ', 'อังกฤษ (30 น.): ทบทวนศัพท์ + ท่องเพิ่ม 15 คำ'], summaryId: 'math-6', links: [{ label: 'ติวคณิตศาสตร์ทั่วไปพื้นฐาน + โจทย์ PDF', url: ytSearch('ติว ก.พ. คณิตศาสตร์ทั่วไป พื้นฐาน โจทย์ PDF') }] },
+          { id: 'dec-23', month: 'dec', week: 4, date: 'พ. 23 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'กฎหมาย + อังกฤษ', tasks: ['กฎหมาย (1 ชม.): ฝึกทำข้อสอบแนววิเคราะห์สถานการณ์ของกฎหมายทั้ง 3 ฉบับ จำนวน 30 ข้อ', 'อังกฤษ (30 น.): ฝึกอ่านข่าวสั้นภาษาอังกฤษ 2 เรื่อง'], links: [{ label: 'แนวข้อสอบวิเคราะห์กฎหมาย ก.พ.', url: ytSearch('แนวข้อสอบ กฎหมาย ก.พ. วิเคราะห์') }] },
+          { id: 'dec-24', month: 'dec', week: 4, date: 'พฤ. 24 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + อังกฤษ', tasks: ['คณิตฯ (1 ชม.): คณิตศาสตร์ทั่วไป ตอนที่ 2 — ห.ร.ม./ค.ร.น. ร้อยละกำไร-ขาดทุน ความน่าจะเป็นเบื้องต้น + ฝึกทำ 15 ข้อ', 'อังกฤษ (30 น.): ทบทวนคำศัพท์สะสม'], summaryId: 'math-6', links: [{ label: 'ตะลุยโจทย์คณิตศาสตร์ทั่วไป ก.พ.', url: ytSearch('ตะลุยโจทย์ คณิตศาสตร์ทั่วไป ก.พ.') }] },
+          { id: 'dec-25', month: 'dec', week: 4, date: 'ศ. 25 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): รวบรวมสูตรคณิตศาสตร์ทั่วไปทั้งหมดลงชีตสรุป 1 หน้า + ทบทวนข้อผิดพลาดในสมุดบันทึกของทั้งเดือน'], summaryId: 'math-6', links: [{ label: 'รวมสูตรคณิตศาสตร์ ก.พ.', url: ytSearch('สรุปสูตรคณิตศาสตร์ ก.พ.') }] },
+          { id: 'dec-26', month: 'dec', week: 4, date: 'ส. 26 ธ.ค. 69', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ตะลุยโจทย์คณิตศาสตร์คละบท 35 ข้อ', 'รอบบ่าย (2 ชม.): ทำข้อสอบรวมกฎหมาย 3 ฉบับหลัก 50 ข้อ + โจทย์บทสนทนาและคำศัพท์อังกฤษ 20 ข้อ'], links: [{ label: 'แนวข้อสอบรวมกฎหมาย ก.พ.', url: ytSearch('ตะลุยโจทย์ กฎหมาย ก.พ. 50 ข้อ') }] },
+          { id: 'dec-27', month: 'dec', week: 4, date: 'อา. 27 ธ.ค. 69', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'สอบจำลองย่อย', tasks: ['รอบเช้า (2 ชม.): สอบจำลองย่อยบนหน้าจอ 55 ข้อ (คณิต 30 + กฎหมาย 18 + อังกฤษ 7) จับเวลา 1 ชม. 45 นาที', 'รอบบ่าย (1.5 ชม.): ตรวจคะแนนแยกตามรายบทเพื่อหาจุดอ่อนสำหรับเดือนมกราคม (เลิก 15:30 น.)'], links: [{ label: 'ตัวอย่างข้อสอบทางการ ก.พ.', url: 'https://www.ocsc.go.th/' }] },
+          { id: 'dec-28', month: 'dec', week: 4, date: 'จ. 28 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'ซ่อมจุดอ่อน', tasks: ['ซ่อมจุดอ่อน (1.5 ชม.): นำข้อที่ทำผิดในการสอบจำลองย่อยเมื่อวานมาฝึกทำซ้ำโดยไม่ดูเฉลย (ทั้งคณิตฯ และกฎหมาย)'], links: [] },
+          { id: 'dec-29', month: 'dec', week: 4, date: 'อ. 29 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'ทบทวนภาพรวม', tasks: ['ทบทวนภาพรวม (1.5 ชม.): อ่านทวนชีตสรุปกฎหมาย 3 ฉบับหลักรอบใหญ่ + ทบทวนคำศัพท์ภาษาอังกฤษทั้งหมดของเดือนธันวาคม (~180 คำ)'], links: [] },
+          { id: 'dec-30', month: 'dec', week: 4, date: 'พ. 30 ธ.ค. 69', time: '15:20 – 16:50 น.', tag: 'รักษาความคุ้นมือ', tasks: ['รักษาความคุ้นมือ (1.5 ชม.): ทำโจทย์เงื่อนไขสัญลักษณ์ 2 ชุด + อนุกรม 10 ข้อ ก่อนหยุดพักช่วงเทศกาลปีใหม่'], links: [{ label: 'โจทย์เงื่อนไขสัญลักษณ์', url: ytSearch('ตะลุยโจทย์ เงื่อนไขสัญลักษณ์ ก.พ.') }] },
+          { id: 'dec-31', month: 'dec', week: 4, date: 'พฤ. 31 ธ.ค. 69', time: 'พักผ่อนอิสระเต็มวัน', tag: 'วันหยุดพักผ่อน', tasks: ['พักผ่อนอิสระเต็มวัน ส่งท้ายปีเก่า เตรียมพร้อมลุยเก็บกฎหมายอีก 3 ฉบับ + ภาษาไทย + อังกฤษ ในเดือนมกราคม'], links: [] }
+        ]
+      },
+      jan: {
+        name: 'มกราคม 2570',
+        goal: 'เป้าหมายเดือนมกราคม 2570: เก็บเนื้อหาส่วนที่เหลือทั้งหมดให้ครบ 100% (กฎหมายรอง 3 ฉบับ + คณิตอุปมาฯ + ภาษาไทย 15 ข้อ + อังกฤษ Grammar & การอ่าน) และสอบจำลอง 100 ข้อ ครั้งที่ 1',
+        days: [
+          { id: 'jan-01', month: 'jan', week: 1, date: 'ศ. 1 ม.ค. 70', time: 'พักผ่อนอิสระเต็มวัน', tag: 'วันขึ้นปีใหม่', tasks: ['พักผ่อนอิสระเต็มวัน (วันขึ้นปีใหม่ 2570)'], links: [] },
+          { id: 'jan-02', month: 'jan', week: 1, date: 'ส. 2 ม.ค. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'ปิดจ๊อบคณิตฯ', tasks: ['รอบเช้า (2 ชม.): เริ่มจากศูนย์ อุปมาอุปไมย (5 ข้อ) (หัวข้อสุดท้ายของคณิตฯ) — ฝึกวิเคราะห์คู่คำ + ทำโจทย์ 25 ข้อ', 'รอบบ่าย (2 ชม.): อ่านทวนโน้ตสรุปกฎหมาย 3 ฉบับหลักจากเดือนธันวาคม (1 ชม.) + ทบทวนศัพท์อังกฤษสะสม (1 ชม.)'], summaryId: 'math-5', links: [{ label: 'ติวอุปมาอุปไมยพื้นฐาน + โจทย์ PDF', url: ytSearch('ติว ก.พ. อุปมาอุปไมย พื้นฐาน โจทย์ PDF') }] },
+          { id: 'jan-03', month: 'jan', week: 1, date: 'อา. 3 ม.ค. 70', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ซ้อมคณิตครบชุด', tasks: ['รอบเช้า (2 ชม.): จับเวลาทำโจทย์รวมคณิตศาสตร์ครบทุก 7 หัวข้อ 35 ข้อ บนหน้าจอคอมพิวเตอร์ (จับเวลา 75 นาที)', 'รอบบ่าย (1.5 ชม.): เฉลยละเอียดและจดจุดที่พลาดลงสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [{ label: 'ตะลุยโจทย์คณิต ก.พ. ครบทุกเรื่อง', url: ytSearch('ตะลุยโจทย์ คณิตศาสตร์ ก.พ. 35 ข้อ') }] },
+          { id: 'jan-04', month: 'jan', week: 1, date: 'จ. 4 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมาย 4 + Grammar', tasks: ['กฎหมาย (1 ชม.): เริ่ม พ.ร.บ. มาตรฐานทางจริยธรรม 2562 (3 ข้อ) — นิยามเจ้าหน้าที่ของรัฐ และมาตรฐานทางจริยธรรม 7 ประการ (มาตรา 5)', 'อังกฤษ (30 น.): เริ่มโครงสร้างประโยค (5 ข้อ) — ทบทวนชนิดของคำ'], summaryId: 'law-4', links: [{ label: 'พ.ร.บ. มาตรฐานทางจริยธรรม 2562', url: ytSearch('ติว ก.พ. พรบ มาตรฐานทางจริยธรรม 2562') }, { label: 'สรุป Grammar พื้นฐาน ก.พ.', url: ytSearch('ติว ก.พ. อังกฤษ Grammar พื้นฐาน') }] },
+          { id: 'jan-05', month: 'jan', week: 1, date: 'อ. 5 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + Grammar', tasks: ['คณิตฯ (1 ชม.): ฝึกโจทย์อุปมาอุปไมยระดับยาก 20 ข้อ + ทวนเงื่อนไขสัญลักษณ์ 2 ชุด', 'อังกฤษ (30 น.): โครงสร้างประโยค (ต่อ) — หลักการใช้กาลเวลาหลัก 4 รูปแบบที่ออกสอบบ่อย'], links: [{ label: 'สรุป Grammar ออกสอบ ก.พ.', url: ytSearch('ติว ก.พ. อังกฤษ Grammar พื้นฐาน') }] },
+          { id: 'jan-06', month: 'jan', week: 1, date: 'พ. 6 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมาย 4 + Grammar', tasks: ['กฎหมาย (1 ชม.): พ.ร.บ. มาตรฐานทางจริยธรรม (จบ) — คณะกรรมการมาตรฐานทางจริยธรรม (ก.ม.จ.) และประมวลจริยธรรม', 'อังกฤษ (30 น.): โครงสร้างประโยค (ต่อ) — ความสอดคล้องของประธานและกริยา + ฝึกทำโจทย์ 10 ข้อ'], summaryId: 'law-4', links: [{ label: 'พอร์ทัลกฤษฎีกา', url: 'https://www.krisdika.go.th/' }] },
+          { id: 'jan-07', month: 'jan', week: 1, date: 'พฤ. 7 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'คณิตฯ + Grammar', tasks: ['คณิตฯ (1 ชม.): ตะลุยโจทย์ตารางข้อมูลและอนุกรม 20 ข้อ เน้นความเร็วในการคิดเลข', 'อังกฤษ (30 น.): โครงสร้างประโยค (ต่อ) — ประโยคเงื่อนไข 3 แบบและคำเชื่อม + ฝึกทำโจทย์ 10 ข้อ'], links: [] },
+          { id: 'jan-08', month: 'jan', week: 1, date: 'ศ. 8 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): สรุป พ.ร.บ. มาตรฐานทางจริยธรรมฯ ลงกระดาษ 1 หน้า + จดสูตรลัดโครงสร้างประโยคทั้งหมดไว้ทบทวน'], summaryId: 'law-4', links: [] },
+          { id: 'jan-09', month: 'jan', week: 1, date: 'ส. 9 ม.ค. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ตะลุยโจทย์โครงสร้างประโยค (Grammar) 40 ข้อ แยกตามเรื่อง', 'รอบบ่าย (2 ชม.): ทำข้อสอบ พ.ร.บ. มาตรฐานทางจริยธรรม 40 ข้อ + ทบทวนข้อสอบกฎหมาย 3 ฉบับหลักอีก 30 ข้อ'], links: [{ label: 'แนวข้อสอบ พ.ร.บ. จริยธรรม 2562', url: ytSearch('แนวข้อสอบ พรบ มาตรฐานทางจริยธรรม 2562') }] },
+          { id: 'jan-10', month: 'jan', week: 1, date: 'อา. 10 ม.ค. 70', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ซ้อมสอบบนหน้าจอ', tasks: ['รอบเช้า (2 ชม.): จับเวลาทำข้อสอบรวมบนหน้าจอ (คณิต 35 ข้อ + กฎหมาย 4 ฉบับ 21 ข้อ)', 'รอบบ่าย (1.5 ชม.): เฉลยละเอียด + อัปเดตสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [] },
+          // สัปดาห์ 2
+          { id: 'jan-11', month: 'jan', week: 2, date: 'จ. 11 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมาย 5 + อ่านอังกฤษ', tasks: ['กฎหมาย (1 ชม.): เริ่ม พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539 (2 ข้อ) — กระทำในหน้าที่ vs นอกหน้าที่ และประมาทเลินเล่ออย่างร้ายแรง', 'อังกฤษ (30 น.): เทคนิคการอ่านเนื้อเรื่อง (10 ข้อ) — ฝึกหาใจความสำคัญจากบทความสั้น 2 เรื่อง'], summaryId: 'law-5', links: [{ label: 'พ.ร.บ. ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539', url: ytSearch('ติว ก.พ. พรบ ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539') }] },
+          { id: 'jan-12', month: 'jan', week: 2, date: 'อ. 12 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'ภาษาไทย + อ่านอังกฤษ', tasks: ['ภาษาไทย (1 ชม.): เริ่มจากศูนย์ ประโยคสนทนา / การเรียงประโยค (5 ข้อ) — สังเกตคำเชื่อมและโครงสร้างเปิด-ขยาย-สรุป + ฝึกทำ 15 ข้อ', 'อังกฤษ (30 น.): ฝึกทำโจทย์อ่านแนวประกาศและอีเมลติดต่องาน 2 เรื่อง'], links: [{ label: 'เทคนิคการเรียงประโยค ก.พ.', url: ytSearch('ติว ก.พ. ภาษาไทย เทคนิคการเรียงประโยค') }, { label: 'เปิดเว็บ Bangkok Post Learning', url: 'https://www.bangkokpost.com/learning' }] },
+          { id: 'jan-13', month: 'jan', week: 2, date: 'พ. 13 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมาย 5 + อ่านอังกฤษ', tasks: ['กฎหมาย (1 ชม.): พ.ร.บ. ความรับผิดทางละเมิดฯ (จบ) — การฟ้องคดี การยื่นคำขอต่อหน่วยงาน (180 วัน) และอายุความไล่เบี้ย (1 ปี / 2 ปี)', 'อังกฤษ (30 น.): ฝึกหาคำตอบประเภทรายละเอียดจากเนื้อเรื่อง 2 เรื่อง'], summaryId: 'law-5', links: [{ label: 'พอร์ทัลกฤษฎีกา', url: 'https://www.krisdika.go.th/' }] },
+          { id: 'jan-14', month: 'jan', week: 2, date: 'พฤ. 14 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'ภาษาไทย + อ่านอังกฤษ', tasks: ['ภาษาไทย (1 ชม.): เริ่มจากศูนย์ บทความสั้น (5 ข้อ) — ฝึกตีความขอบเขตข้อความ ห้ามคิดเกินเนื้อเรื่อง + ฝึกทำ 15 ข้อ', 'อังกฤษ (30 น.): ฝึกหาคำตอบประเภทคำอ้างอิงและการเดาศัพท์จากบริบท'], links: [{ label: 'เทคนิคบทความสั้น ก.พ.', url: ytSearch('ติว ก.พ. ภาษาไทย เทคนิค บทความสั้น บทความยาว') }] },
+          { id: 'jan-15', month: 'jan', week: 2, date: 'ศ. 15 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): เขียนผังสรุปเส้นทางอายุความและการฟ้องคดี พ.ร.บ. ละเมิดฯ 1 หน้า + จดข้อควรระวังในการทำบทความสั้นภาษาไทย'], summaryId: 'law-5', links: [] },
+          { id: 'jan-16', month: 'jan', week: 2, date: 'ส. 16 ม.ค. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ตะลุยโจทย์เรียงประโยค 20 ข้อ + บทความสั้น 20 ข้อ บนหน้าจอคอมพิวเตอร์', 'รอบบ่าย (2 ชม.): ทำข้อสอบ พ.ร.บ. ละเมิดฯ 30 ข้อ (1 ชม.) + ทำโจทย์อ่านเนื้อเรื่องอังกฤษชุดเต็ม 10 ข้อ (1 ชม.)'], links: [{ label: 'แนวข้อสอบ พ.ร.บ. ละเมิด 2539', url: ytSearch('แนวข้อสอบ พรบ ความรับผิดทางละเมิดของเจ้าหน้าที่ 2539') }] },
+          { id: 'jan-17', month: 'jan', week: 2, date: 'อา. 17 ม.ค. 70', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ซ้อมสอบบนหน้าจอ', tasks: ['รอบเช้า (2 ชม.): จับเวลาทำข้อสอบรวมบนหน้าจอ (ไทย 10 ข้อ + อังกฤษ 25 ข้อ + กฎหมาย 23 ข้อ)', 'รอบบ่าย (1.5 ชม.): เฉลยละเอียด + อัปเดตสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [] },
+          // สัปดาห์ 3
+          { id: 'jan-18', month: 'jan', week: 3, date: 'จ. 18 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมาย 6 + สำนวน', tasks: ['กฎหมาย (1 ชม.): เริ่ม ประมวลกฎหมายอาญาฯ ความผิดต่อตำแหน่งหน้าที่ราชการ (2 ข้อ) — มาตรา 147 (ยักยอก) ม.148 (ข่มขืนใจ) ม.149 (สินบน)', 'อังกฤษ (30 น.): ท่องสำนวน (Idioms) ที่ออกสอบบ่อย (5 ข้อ) วันละ 10 สำนวน'], summaryId: 'law-6', links: [{ label: 'ประมวลกฎหมายอาญาฯ ตำแหน่งหน้าที่ราชการ', url: ytSearch('ติว ก.พ. ประมวลกฎหมายอาญา ความผิดต่อตำแหน่งหน้าที่ราชการ') }] },
+          { id: 'jan-19', month: 'jan', week: 3, date: 'อ. 19 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'บทความยาว + สำนวน', tasks: ['ภาษาไทย (1 ชม.): เริ่มจากศูนย์ บทความยาว (5 ข้อ) — เทคนิคอ่านคำถามก่อนอ่านบทความ ขีดเส้นใต้คำสำคัญ + ฝึกทำ 2 บทความ (10 ข้อ)', 'อังกฤษ (30 น.): ทบทวนสำนวนเมื่อวาน + ท่องเพิ่ม 10 สำนวน'], links: [{ label: 'เทคนิคบทความยาว ก.พ.', url: ytSearch('ติว ก.พ. ภาษาไทย เทคนิค บทความสั้น บทความยาว') }] },
+          { id: 'jan-20', month: 'jan', week: 3, date: 'พ. 20 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมาย 6 + สำนวน', tasks: ['กฎหมาย (1 ชม.): ประมวลกฎหมายอาญาฯ (จบ) — มาตรา 151, 152, 157 (ปฏิบัติหรือละเว้นโดยมิชอบ) และเจ้าพนักงาน vs ผู้สนับสนุน', 'อังกฤษ (30 น.): ฝึกทำโจทย์สำนวนและคำศัพท์ 15 ข้อ'], summaryId: 'law-6', links: [{ label: 'คลังศัพท์ ก.พ. ออกบ่อย & Idioms', url: ytSearch('คำศัพท์ ก.พ. ออกบ่อย Idioms') }] },
+          { id: 'jan-21', month: 'jan', week: 3, date: 'พฤ. 21 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'บทความยาวบนจอ', tasks: ['ภาษาไทย (1 ชม.): ตะลุยโจทย์ บทความยาว บนหน้าจอคอมพิวเตอร์ 3 บทความ (15 ข้อ) ฝึกสายตาและสมาธิ', 'อังกฤษ (30 น.): ฝึกทำโจทย์อ่านเนื้อเรื่องยาว (2–3 ย่อหน้า) 1 เรื่อง (5 ข้อ)'], links: [{ label: 'เปิดเว็บ Bangkok Post Learning', url: 'https://www.bangkokpost.com/learning' }] },
+          { id: 'jan-22', month: 'jan', week: 3, date: 'ศ. 22 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'สรุปประจำสัปดาห์', tasks: ['สรุปประจำสัปดาห์ (1.5 ชม.): ทำตารางเปรียบเทียบมาตรา 147–166 ของประมวลกฎหมายอาญาฯ ลงกระดาษ 1 หน้า'], summaryId: 'law-6', links: [] },
+          { id: 'jan-23', month: 'jan', week: 3, date: 'ส. 23 ม.ค. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'วันหยุดลุยโจทย์', tasks: ['รอบเช้า (2 ชม.): ทำข้อสอบภาษาไทยเสมือนจริง 3 ชุดรวด (ชุดละ 15 ข้อ รวม 45 ข้อ) จับเวลาชุดละไม่เกิน 25 นาที', 'รอบบ่าย (2 ชม.): ทำข้อสอบประมวลกฎหมายอาญาฯ 30 ข้อ (1 ชม.) + ข้อสอบอังกฤษครบชุด 25 ข้อ (1 ชม.)'], links: [{ label: 'แนวข้อสอบอาญาฯ ก.พ.', url: ytSearch('แนวข้อสอบ อาญา ความผิดต่อตำแหน่งหน้าที่ราชการ ก.พ.') }] },
+          { id: 'jan-24', month: 'jan', week: 3, date: 'อา. 24 ม.ค. 70', time: '09:30–11:30 / 14:00–15:30 น.', tag: 'ทดสอบคิดวิเคราะห์', tasks: ['รอบเช้า (2 ชม.): ทดสอบหมวดคิดวิเคราะห์ (คณิต 35 + ไทย 15 = 50 ข้อ) บนหน้าจอ จับเวลา 90 นาที วัดเกณฑ์ผ่าน ≥ 30 ข้อ', 'รอบบ่าย (1.5 ชม.): วิเคราะห์สัดส่วนคะแนนคณิตฯ vs ไทย (เลิก 15:30 น.)'], links: [] },
+          // สัปดาห์ 4
+          { id: 'jan-25', month: 'jan', week: 4, date: 'จ. 25 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'สรุปกฎหมาย 6 ฉบับ', tasks: ['กฎหมาย (1.5 ชม.): สรุปรวมกฎหมายทั้ง 6 ฉบับ (25 ข้อ) — ทำตารางเปรียบเทียบตัวเลขระยะเวลา อายุความ อัตราโทษ และผู้รักษาการตามกฎหมาย'], links: [{ label: 'สรุปกฎหมาย ก.พ. 6 ฉบับรวดเดียว', url: ytSearch('สรุปกฎหมาย ก.พ. 6 ฉบับ') }] },
+          { id: 'jan-26', month: 'jan', week: 4, date: 'อ. 26 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'คณิตจุดเก็บคะแนน', tasks: ['คณิตฯ (1.5 ชม.): ตะลุยโจทย์จุดเก็บคะแนน 3 หัวข้อใหญ่ (เงื่อนไขสัญลักษณ์ 10 + อนุกรม 5 + ตาราง 5) รวม 2 ชุด (40 ข้อ) เน้นความแม่นยำ 85%+'], links: [] },
+          { id: 'jan-27', month: 'jan', week: 4, date: 'พ. 27 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'อังกฤษครบชุด', tasks: ['ภาษาอังกฤษ (1.5 ชม.): ทำข้อสอบอังกฤษครบชุด 25 ข้อ (บทสนทนา 5, คำศัพท์ 5, โครงสร้าง 5, อ่านเนื้อเรื่อง 10) จับเวลา 40 นาที + จดศัพท์ที่ไม่รู้'], links: [] },
+          { id: 'jan-28', month: 'jan', week: 4, date: 'พฤ. 28 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'ภาษาไทย + ข้อผิดพลาด', tasks: ['ภาษาไทย (1.5 ชม.): ทำข้อสอบภาษาไทยครบชุด 15 ข้อ บนหน้าจอคอมพิวเตอร์ + ทบทวนข้อผิดพลาดในสมุดบันทึกของทั้งเดือนมกราคม'], links: [] },
+          { id: 'jan-29', month: 'jan', week: 4, date: 'ศ. 29 ม.ค. 70', time: '15:20 – 16:50 น.', tag: 'ทวนใหญ่ก่อนสอบจำลอง', tasks: ['ทบทวนก่อนสอบจำลอง (1.5 ชม.): อ่านทวนชีตสรุปกฎหมาย 6 ฉบับ สูตรคณิตศาสตร์ และหลักโครงสร้างประโยคอังกฤษทั้งหมดรอบใหญ่'], links: [] },
+          { id: 'jan-30', month: 'jan', week: 4, date: 'ส. 30 ม.ค. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'ตะลุยกฎหมาย 75 ข้อ', tasks: ['รอบเช้า (2 ชม.): ทำข้อสอบรวมกฎหมาย 6 ฉบับ 75 ข้อ (3 ชุด) จับเวลาชุดละ 25 นาที วัดเกณฑ์ผ่าน ≥ 15/25 ข้อ', 'รอบบ่าย (2 ชม.): ทบทวนเฉพาะหัวข้อที่ยังไม่มั่นใจเบาๆ และเตรียมไฟล์ข้อสอบจำลองสำหรับวันพรุ่งนี้'], links: [{ label: 'ตัวอย่างข้อสอบทางการ ก.พ.', url: 'https://www.ocsc.go.th/' }] },
+          { id: 'jan-31', month: 'jan', week: 4, date: 'อา. 31 ม.ค. 70', time: '09:30–12:30 / 14:00–15:30 น.', tag: 'สอบจำลอง 100 ข้อ ครั้งที่ 1', tasks: ['รอบเช้า (3 ชม. เต็ม): สอบจำลอง 100 ข้อ ครั้งที่ 1 — ทำข้อสอบเสมือนจริงครบ 100 ข้อ บนหน้าจอคอมพิวเตอร์ จับเวลา 180 นาที (กระดาษทด A4 2 แผ่น)', 'รอบบ่าย (1.5 ชม.): ตรวจคะแนนแยกทั้ง 3 หมวดวิชา และบันทึกลงแท็บ "ผลสอบจำลอง & สมุดจดข้อผิดพลาด" (เลิก 15:30 น.)'], links: [{ label: 'ระบบเรียนรู้ด้วยตนเอง ก.พ.', url: 'https://e-learning.ocsc.go.th/' }] }
+        ]
+      },
+      feb: {
+        name: 'กุมภาพันธ์ 2570',
+        goal: 'เป้าหมายเดือนกุมภาพันธ์ 2570: ตะลุยข้อสอบจำลอง 100 ข้อ (3 ชม. เต็ม) ทุกวันอาทิตย์ รวม 4 ชุด ควบคู่กับการซ่อมจุดอ่อนรายวิชาในวันจันทร์–เสาร์',
+        days: [
+          { id: 'feb-01', month: 'feb', week: 1, date: 'จ. 1 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ซ่อมกฎหมาย', tasks: ['วิเคราะห์และซ่อมกฎหมาย (1.5 ชม.): ไล่เช็กข้อที่ผิดในวิชากฎหมายจากสอบจำลองครั้งที่ 1 + อ่านทวนจุดที่สับสนในกฎหมาย 3 ฉบับหลัก'], links: [] },
+          { id: 'feb-02', month: 'feb', week: 1, date: 'อ. 2 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'เร่งสปีดคณิตฯ', tasks: ['เร่งสปีดคณิตฯ (1.5 ชม.): ซ่อมข้อที่ผิดในคณิตฯ + ฝึกทำเงื่อนไขสัญลักษณ์ 4 ชุด (20 ข้อ) แบบจับเวลาชุดละไม่เกิน 10 นาที'], links: [{ label: 'ตะลุยโจทย์เงื่อนไขสัญลักษณ์', url: ytSearch('ตะลุยโจทย์ เงื่อนไขสัญลักษณ์ ก.พ.') }] },
+          { id: 'feb-03', month: 'feb', week: 1, date: 'พ. 3 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'เจาะอ่านอังกฤษ', tasks: ['เจาะอ่านเนื้อเรื่องอังกฤษ (1.5 ชม.): ตะลุยบทความ 2 เรื่อง (10 ข้อ) บนหน้าจอคอมพิวเตอร์ + จดคำศัพท์ที่ไม่รู้จากสอบจำลองครั้งที่ 1'], links: [{ label: 'เปิดเว็บ Bangkok Post Learning', url: 'https://www.bangkokpost.com/learning' }] },
+          { id: 'feb-04', month: 'feb', week: 1, date: 'พฤ. 4 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'เจาะไทยบนจอ', tasks: ['เจาะภาษาไทยบนจอ (1.5 ชม.): ฝึกทำบทความสั้น 2 เรื่อง + บทความยาว 1 เรื่อง (รวม 10 ข้อ) บนหน้าจอคอมพิวเตอร์ จับเวลาไม่เกิน 18 นาที'], links: [] },
+          { id: 'feb-05', month: 'feb', week: 1, date: 'ศ. 5 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ทบทวนภาพรวม', tasks: ['ทบทวนภาพรวม (1.5 ชม.): อ่านทวนตารางเปรียบเทียบกฎหมายทั้ง 6 ฉบับ (ผู้รักษาการ ระยะเวลา อายุความ) และสูตรลัดคณิตศาสตร์'], links: [] },
+          { id: 'feb-06', month: 'feb', week: 1, date: 'ส. 6 ก.พ. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'ซ้อมจับเวลาแยกวิชา', tasks: ['รอบเช้า (2 ชม.): ทำข้อสอบคณิตศาสตร์คละ 7 หัวข้อ 35 ข้อ จับเวลา 70 นาที + เฉลยละเอียด', 'รอบบ่าย (2 ชม.): ทำข้อสอบกฎหมาย 25 ข้อ (25 นาที) + อังกฤษ 25 ข้อ (40 นาที) + เฉลย'], links: [] },
+          { id: 'feb-07', month: 'feb', week: 1, date: 'อา. 7 ก.พ. 70', time: '09:30–12:30 / 14:00–15:30 น.', tag: 'สอบจำลอง 100 ข้อ ครั้งที่ 2', tasks: ['รอบเช้า (3 ชม. เต็ม): สอบจำลอง 100 ข้อ ครั้งที่ 2 — ทำข้อสอบเสมือนจริงบนหน้าจอคอมพิวเตอร์ (กระดาษทด A4 2 แผ่น)', 'รอบบ่าย (1.5 ชม.): ตรวจคะแนนแยกทั้ง 3 หมวดวิชา และจดข้อที่ผิดลงสมุดบันทึกข้อผิดพลาด (เลิก 15:30 น.)'], links: [{ label: 'ระบบเรียนรู้ด้วยตนเอง ก.พ.', url: 'https://e-learning.ocsc.go.th/' }] },
+          // สัปดาห์ 2
+          { id: 'feb-08', month: 'feb', week: 2, date: 'จ. 8 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ย้ำกฎหมายรอง', tasks: ['ย้ำกฎหมายรอง 3 ฉบับ (1.5 ชม.): ตะลุยโจทย์แนววิเคราะห์กรณีศึกษาของ พ.ร.บ. จริยธรรม (3) พ.ร.บ. ละเมิด (2) และอาญาฯ (2) รวม 35 ข้อ'], links: [{ label: 'แนวข้อสอบกฎหมายรอง ก.พ.', url: ytSearch('แนวข้อสอบ จริยธรรม ละเมิด อาญา ก.พ.') }] },
+          { id: 'feb-09', month: 'feb', week: 2, date: 'อ. 9 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'คณิตกลุ่มคำนวณ', tasks: ['คณิตฯ กลุ่มคำนวณ (1.5 ชม.): ฝึกโจทย์ตารางข้อมูล (5) + คณิตทั่วไป (4) + โอเปอร์เรต (1) รวม 20 ข้อ เน้นเทคนิคประมาณค่าตัดตัวเลข'], links: [] },
+          { id: 'feb-10', month: 'feb', week: 2, date: 'พ. 10 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'อังกฤษพาร์ทเก็บไว', tasks: ['อังกฤษพาร์ทเก็บไว (1.5 ชม.): ตะลุยโจทย์บทสนทนา (5) + คำศัพท์ (5) + โครงสร้างประโยค (5) รวม 30 ข้อ จับเวลา 15 ข้อภายใน 15 นาที'], links: [] },
+          { id: 'feb-11', month: 'feb', week: 2, date: 'พฤ. 11 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'คณิตกลุ่มตรรกะ', tasks: ['คณิตฯ กลุ่มตรรกะ (1.5 ชม.): ฝึกโจทย์เงื่อนไขภาษา (5) + อุปมาอุปไมย (5) + อนุกรม (5) รวม 30 ข้อ'], links: [] },
+          { id: 'feb-12', month: 'feb', week: 2, date: 'ศ. 12 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'อุดรอยรั่วซ้ำซาก', tasks: ['อุดรอยรั่วซ้ำซาก (1.5 ชม.): เปิดสมุดบันทึกข้อผิดพลาด แล้วหยิบเฉพาะข้อที่เคยทำผิดซ้ำมาฝึกทำใหม่ทั้งหมด'], links: [] },
+          { id: 'feb-13', month: 'feb', week: 2, date: 'ส. 13 ก.พ. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'ซ้อมหมวดคิดวิเคราะห์', tasks: ['รอบเช้า (2 ชม.): ทำข้อสอบรวม คณิต 35 + ไทย 15 (50 ข้อ) บนหน้าจอ จับเวลา 90 นาที วัดเกณฑ์ผ่าน ≥ 30 ข้อ', 'รอบบ่าย (2 ชม.): ทำข้อสอบกฎหมาย 50 ข้อ (1 ชม.) + อ่านเนื้อเรื่องอังกฤษ 2 ชุด (1 ชม.)'], links: [] },
+          { id: 'feb-14', month: 'feb', week: 2, date: 'อา. 14 ก.พ. 70', time: '09:30–12:30 / 14:00–15:30 น.', tag: 'สอบจำลอง 100 ข้อ ครั้งที่ 3', tasks: ['รอบเช้า (3 ชม. เต็ม): สอบจำลอง 100 ข้อ ครั้งที่ 3 — ทำข้อสอบเสมือนจริง 100 ข้อบนหน้าจอคอมพิวเตอร์ ฝึกเรียงลำดับการทำข้อสอบตามแผน', 'รอบบ่าย (1.5 ชม.): ตรวจคะแนน เทียบเวลาที่ใช้จริงในแต่ละวิชากับครั้งที่ 1–2 (เลิก 15:30 น.)'], links: [] },
+          // สัปดาห์ 3
+          { id: 'feb-15', month: 'feb', week: 3, date: 'จ. 15 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'กฎหมายแนวข้อหลอก', tasks: ['กฎหมายแนวข้อหลอก (1.5 ชม.): ฝึกโจทย์ข้อยกเว้นไม่บังคับใช้ การมอบอำนาจ vs รักษาราชการแทน และองค์ประกอบอาญาฯ 40 ข้อ'], links: [] },
+          { id: 'feb-16', month: 'feb', week: 3, date: 'อ. 16 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'คณิตฯ ชุดยาก', tasks: ['คณิตฯ ชุดยาก (1.5 ชม.): ฝึกเงื่อนไขสัญลักษณ์แบบเศษส่วน/ตัวแปรซ้อน 3 ชุด (15 ข้อ) + อนุกรมซ้อน/ยกกำลัง 15 ข้อ'], links: [] },
+          { id: 'feb-17', month: 'feb', week: 3, date: 'พ. 17 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ฝึกสายตาอ่านยาว', tasks: ['ฝึกสายตาอ่านยาว (1.5 ชม.): ทำบทความยาวภาษาไทย 3 เรื่อง (15 ข้อ) + อ่านเนื้อเรื่องอังกฤษ 2 เรื่อง (10 ข้อ) ต่อเนื่องรวดเดียวบนหน้าจอ'], links: [] },
+          { id: 'feb-18', month: 'feb', week: 3, date: 'พฤ. 18 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ทวนคลังศัพท์อังกฤษ', tasks: ['ทบทวนคลังศัพท์อังกฤษ (1.5 ชม.): ทวนคำศัพท์และสำนวน (Idioms) ทั้งหมดที่จดสะสมมาตั้งแต่เดือนธันวาคม + ทำโจทย์ 25 ข้อ'], links: [] },
+          { id: 'feb-19', month: 'feb', week: 3, date: 'ศ. 19 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'บีบชีตโค้งสุดท้าย', tasks: ['บีบชีตสรุปโค้งสุดท้าย (1.5 ชม.): คัดเฉพาะสูตร คำสำคัญ และตัวเลขกฎหมายที่ยังจำสลับกัน ลงในกระดาษสรุปชุดสุดท้าย (ไม่เกิน 3–4 หน้า)'], links: [] },
+          { id: 'feb-20', month: 'feb', week: 3, date: 'ส. 20 ก.พ. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'ฝึกบีบเวลา 15%', tasks: ['รอบเช้า (2 ชม.): ทำข้อสอบแยกวิชาโดยลดเวลาลง 15% (กฎหมาย 20 น. อังกฤษ 30 น. ไทย 20 น.) ฝึกตัดสินใจให้ไว', 'รอบบ่าย (2 ชม.): ทำข้อสอบคณิตศาสตร์ 35 ข้อ จับเวลา 65 นาที + เฉลยละเอียดทุกข้อ'], links: [] },
+          { id: 'feb-21', month: 'feb', week: 3, date: 'อา. 21 ก.พ. 70', time: '09:30–12:30 / 14:00–15:30 น.', tag: 'สอบจำลอง 100 ข้อ ครั้งที่ 4', tasks: ['รอบเช้า (3 ชม. เต็ม): สอบจำลอง 100 ข้อ ครั้งที่ 4 — ทำข้อสอบเสมือนจริง 100 ข้อบนหน้าจอคอมพิวเตอร์ จำลองความกดดันเหมือนวันสอบจริง', 'รอบบ่าย (1.5 ชม.): ตรวจคะแนนและซ่อมจุดอ่อนรอบสุดท้ายของเดือน (เลิก 15:30 น.)'], links: [] },
+          // สัปดาห์ 4
+          { id: 'feb-22', month: 'feb', week: 4, date: 'จ. 22 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ทวนกฎหมายชุดที่ 1', tasks: ['ทวนกฎหมายชุดที่ 1 (1.5 ชม.): อ่านทวน พ.ร.บ. ระเบียบบริหารราชการแผ่นดินฯ + พ.ร.ฎ. บ้านเมืองที่ดีฯ (12 ข้อ) จากชีตสรุป + ทำโจทย์ทวน 30 ข้อ'], links: [] },
+          { id: 'feb-23', month: 'feb', week: 4, date: 'อ. 23 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ทวนกฎหมายชุดที่ 2', tasks: ['ทวนกฎหมายชุดที่ 2 (1.5 ชม.): อ่านทวน พ.ร.บ. วิธีปฏิบัติราชการทางปกครองฯ + กฎหมายรอง 3 ฉบับ (13 ข้อ) จากชีตสรุป + ทำโจทย์ทวน 30 ข้อ'], links: [] },
+          { id: 'feb-24', month: 'feb', week: 4, date: 'พ. 24 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'รักษาความคมคณิตฯ', tasks: ['รักษาความคมคณิตฯ (1.5 ชม.): ทำโจทย์เบาๆ ให้คุ้นมือ (เงื่อนไขสัญลักษณ์ 2 ชุด + อนุกรม 5 + ตาราง 1 ชุด + เงื่อนไขภาษา 1 ชุด รวม 25 ข้อ)'], links: [] },
+          { id: 'feb-25', month: 'feb', week: 4, date: 'พฤ. 25 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'ทวนไทย-อังกฤษ', tasks: ['ทวนไทย-อังกฤษ (1.5 ชม.): ทบทวนหลักโครงสร้างประโยคพื้นฐาน สำนวนอังกฤษ และข้อควรระวังในการสรุปความภาษาไทย'], links: [] },
+          { id: 'feb-26', month: 'feb', week: 4, date: 'ศ. 26 ก.พ. 70', time: '15:20 – 16:50 น.', tag: 'เช็กเอกสารสอบ', tasks: ['เช็กเอกสารและตารางสอบ (1.5 ชม.): ตรวจสอบวัน-เวลา-สถานที่สอบรอบ e-Exam เดือนมีนาคม พิมพ์บัตรประจำตัวสอบ และเตรียมเอกสารสำคัญให้ครบ'], links: [{ label: 'เว็บไซต์รับสมัครสอบ ก.พ.', url: 'https://job2.ocsc.go.th/' }] },
+          { id: 'feb-27', month: 'feb', week: 4, date: 'ส. 27 ก.พ. 70', time: '09:30–11:30 / 14:00–16:00 น.', tag: 'ทวนข้อผิดพลาด', tasks: ['รอบเช้า (2 ชม.): เปิดอ่านเฉพาะจุดที่เคยพลาดทั้งหมดในสมุดบันทึกข้อผิดพลาดตั้งแต่เดือนธันวาคมเพื่อเตือนความจำ', 'รอบบ่าย (2 ชม.): พักผ่อนอิสระ งดอ่านเนื้อหาหนักก่อนทำข้อสอบจำลองชุดสุดท้าย'], links: [] },
+          { id: 'feb-28', month: 'feb', week: 4, date: 'อา. 28 ก.พ. 70', time: '09:30–12:30 / 14:00–15:30 น.', tag: 'สอบจำลอง 100 ข้อ ครั้งที่ 5', tasks: ['รอบเช้า (3 ชม. เต็ม): สอบจำลอง 100 ข้อ ครั้งที่ 5 (ชุดส่งท้าย) — ทำข้อสอบเสมือนจริง 100 ข้อ จับเวลา 3 ชม. เต็ม เพื่อเรียกความมั่นใจ', 'รอบบ่าย (1.5 ชม.): ตรวจคะแนน เก็บชีตสรุปโค้งสุดท้ายไว้ทวนก่อนวันสอบจริง (เลิก 15:30 น.)'], links: [] }
+        ]
+      },
+      mar: {
+        name: 'มีนาคม 2570',
+        goal: 'เป้าหมายเดือนมีนาคม 2570 (เดือนสอบจริง e-Exam): ประคองความจำและรักษาความเร็วโดยไม่ให้สมองล้า พร้อมแผนนับถอยหลัง 7 วันสุดท้ายก่อนเข้าห้องสอบจริง',
+        days: [
+          { id: 'mar-w1-mon', month: 'mar', week: 1, date: 'สัปดาห์ปกติ: วันจันทร์ & พุธ', time: '15:20 – 16:20 น. (1 ชม.)', tag: 'ทวนกฎหมาย', tasks: ['ทวนกฎหมาย (30 น.): อ่านชีตสรุปกฎหมาย 6 ฉบับ สลับวนไปเรื่อยๆ (รอบละ 2 ฉบับ)', 'ฝึกโจทย์กฎหมาย (30 น.): ทำข้อสอบเก่าคละ 6 ฉบับ วันละ 15 ข้อ เน้นจับเวลาข้อละไม่เกิน 1 นาที'], links: [{ label: 'พอร์ทัลกฤษฎีกา', url: 'https://www.krisdika.go.th/' }] },
+          { id: 'mar-w1-tue', month: 'mar', week: 1, date: 'สัปดาห์ปกติ: วันอังคาร & พฤหัสบดี', time: '15:20 – 16:20 น. (1 ชม.)', tag: 'เลี้ยงมือคณิตฯ', tasks: ['เลี้ยงมือคณิตฯ (45 น.): ทำโจทย์วันละ 10 ข้อ (เงื่อนไขสัญลักษณ์ 1 ชุด + อนุกรม 3 ข้อ + ตาราง/เงื่อนไขภาษา 2 ข้อ)', 'ทวนสูตรลัด (15 น.): อ่านทวนชีตสูตรคณิตศาสตร์ทั่วไป 1 หน้า'], links: [] },
+          { id: 'mar-w1-fri', month: 'mar', week: 1, date: 'สัปดาห์ปกติ: วันศุกร์', time: '15:20 – 16:20 น. (1 ชม.)', tag: 'ทวนอังกฤษ & ไทย', tasks: ['ทวนอังกฤษ & ไทย (1 ชม.): ทบทวนคลังคำศัพท์/สำนวนอังกฤษที่จดไว้ + ฝึกทำโจทย์อ่านภาษาอังกฤษหรือบทความภาษาไทยบนหน้าจอวันละ 1 เรื่อง'], links: [{ label: 'เปิดเว็บ Bangkok Post Learning', url: 'https://www.bangkokpost.com/learning' }] },
+          { id: 'mar-w1-sat', month: 'mar', week: 2, date: 'สัปดาห์ปกติ: วันเสาร์', time: '09:30 – 11:30 น. (2 ชม.)', tag: 'สอบจำลองย่อยรายสัปดาห์', tasks: ['สอบจำลองย่อยรายสัปดาห์ (2 ชม.): ทำข้อสอบคละทุกวิชา 50 ข้อบนหน้าจอคอมพิวเตอร์ จับเวลา 75 นาที + เฉลยละเอียด (ช่วงบ่ายพักผ่อนอิสระเต็มที่)'], links: [] },
+          { id: 'mar-w1-sun', month: 'mar', week: 2, date: 'สัปดาห์ปกติ: วันอาทิตย์', time: '09:30 – 11:00 น. (1.5 ชม.)', tag: 'ซ่อมจุดพลาดเฉพาะตัว', tasks: ['ซ่อมจุดพลาดเฉพาะตัว (1.5 ชม.): เปิดอ่านสมุดบันทึกข้อผิดพลาดและลองทำเฉพาะข้อที่เคยผิดซ้ำอีกครั้ง (ช่วงบ่ายพักผ่อนอิสระเต็มที่)'], links: [] },
+          { id: 'mar-t7', month: 'mar', week: 4, date: 'นับถอยหลัง: 7 – 5 วันก่อนสอบจริง', time: '15:20 – 16:50 น.', tag: 'โค้งสุดท้าย 7 วัน', tasks: ['ทบทวนชีตสรุปกฎหมายทั้ง 6 ฉบับ ครบทุกรายละเอียดและข้อยกเว้น', 'ซ้อมทำข้อสอบรวม 100 ข้อ ชุดสุดท้าย เพื่อทบทวนลำดับการทำข้อสอบจริง (กฎหมาย → อังกฤษ → ไทย → คณิตศาสตร์)'], links: [] },
+          { id: 'mar-t4', month: 'mar', week: 4, date: 'นับถอยหลัง: 4 – 3 วันก่อนสอบจริง', time: '15:20 – 16:20 น.', tag: 'เช็กเอกสาร & สูตรลัด', tasks: ['อ่านทวนสูตรลัดคณิตศาสตร์ หลักโครงสร้างประโยค/สำนวนภาษาอังกฤษ และข้อควรระวังในการตีความภาษาไทย', 'เตรียมเอกสารสำคัญให้พร้อม (บัตรประชาชนตัวจริง พิมพ์บัตรประจำตัวสอบ เช็กเส้นทางศูนย์สอบ)'], links: [{ label: 'เว็บไซต์รับสมัครสอบ ก.พ.', url: 'https://job2.ocsc.go.th/' }] },
+          { id: 'mar-t2', month: 'mar', week: 4, date: 'นับถอยหลัง: 2 วันก่อนสอบจริง', time: 'ไม่เกิน 1 ชม.', tag: 'ทวนตัวเลข & ข้อผิดพลาด', tasks: ['อ่านทวนเฉพาะ "ตารางเปรียบเทียบตัวเลขระยะเวลา/อายุความของกฎหมาย" และ "สมุดบันทึกข้อผิดพลาด" ไม่เกิน 1 ชั่วโมง แล้วปิดหนังสือ'], links: [] },
+          { id: 'mar-t1', month: 'mar', week: 4, date: 'นับถอยหลัง: 1 วันก่อนสอบจริง', time: 'พักผ่อนเต็มที่', tag: 'งดอ่านเนื้อหาใหม่', tasks: ['งดอ่านเนื้อหาใหม่และงดทำโจทย์ทุกชนิด เพื่อให้สมองปลอดโปร่งที่สุด', 'จัดเตรียมชุดแต่งกายสุภาพตามระเบียบและเอกสารวางไว้ให้เรียบร้อยตั้งแต่ช่วงเย็น และเข้านอนให้เร็ว'], links: [] },
+          { id: 'mar-exam', month: 'mar', week: 4, date: 'วันสอบจริงรอบ e-Exam', time: 'ถึงสนามสอบก่อน 45–60 น.', tag: 'วันลงสนามสอบจริง', tasks: ['เดินทางถึงสนามสอบก่อนเวลาเข้าห้องสอบอย่างน้อย 45–60 นาที', 'ตรวจสอบเมาส์/หน้าจอคอมพิวเตอร์ แบ่งกระดาษทด A4 2 แผ่นเป็นช่อง และคุมเวลา 180 นาทีตามแผน (กฎหมาย → อังกฤษ → ไทย → คณิตฯ)'], links: [] }
+        ]
+      }
+    };
+
+    const DEFAULT_CHECKLIST = [
+      { id: 'chk-1', text: 'บัตรประจำตัวประชาชนตัวจริง (หรือบัตรที่ทางราชการออกให้ซึ่งมีรูปถ่ายและเลขประจำตัวประชาชน 13 หลัก) ที่ยังไม่หมดอายุ', done: false },
+      { id: 'chk-2', text: 'พิมพ์บัตรประจำตัวสอบจากเว็บไซต์รับสมัครสอบ ก.พ. (job2.ocsc.go.th) เรียบร้อยแล้ว', done: false },
+      { id: 'chk-3', text: 'ตรวจสอบเอกสารรับรองคุณวุฒิการศึกษา หรือหนังสือรับรองสถานภาพนักศึกษาชั้นปีสุดท้าย/คาดว่าจะสำเร็จการศึกษา', done: false },
+      { id: 'chk-4', text: 'เตรียมชุดแต่งกายสุภาพตามระเบียบสำนักงาน ก.พ. (เสื้อเชิ้ตหรือเสื้อสุภาพ กางเกงสแล็คหรือกระโปรง รองเท้าหุ้มส้น งดเสื้อยืด กางเกงยีนส์ และรองเท้าแตะ)', done: false },
+      { id: 'chk-5', text: 'ตรวจสอบศูนย์สอบ อาคาร ห้องสอบ รอบเวลา (เช้า/บ่าย) และเผื่อเวลาเดินทางถึงสนามสอบล่วงหน้า 45–60 นาที', done: false },
+      { id: 'chk-6', text: 'งดนำนาฬิกาทุกชนิด โทรศัพท์มือถือ เครื่องคิดเลข และอุปกรณ์สื่อสารอิเล็กทรอนิกส์ทุกประเภทเข้าห้องสอบ', done: false }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. การจัดการสถานะและบันทึกลง LOCALSTORAGE ของเบราว์เซอร์
+    // -------------------------------------------------------------------------
+    const STORAGE_KEYS = {
+      COMPLETED_DAYS: 'ocsc2570_th_completed_days',
+      CUSTOM_LINKS: 'ocsc2570_th_custom_links',
+      MOCK_SCORES: 'ocsc2570_th_mock_scores',
+      ERROR_LOGS: 'ocsc2570_th_error_logs',
+      CHECKLIST: 'ocsc2570_th_checklist'
+    };
+
+    let state = {
+      activeTab: 'portals',
+      selectedMonth: 'dec',
+      selectedWeek: 'all',
+      unreadOnly: false,
+      errorFilter: 'all',
+      completedDays: JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLETED_DAYS)) || {},
+      customLinks: JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_LINKS)) || [
+        { id: 'demo-1', title: 'ตัวอย่าง: โฟลเดอร์ชีตสรุปกฎหมาย 6 ฉบับ (Google Drive)', category: 'วิชากฎหมาย', url: 'https://drive.google.com' }
+      ],
+      mockScores: JSON.parse(localStorage.getItem(STORAGE_KEYS.MOCK_SCORES)) || [],
+      errorLogs: JSON.parse(localStorage.getItem(STORAGE_KEYS.ERROR_LOGS)) || [],
+      checklist: JSON.parse(localStorage.getItem(STORAGE_KEYS.CHECKLIST)) || DEFAULT_CHECKLIST
+    };
+
+    function saveToStorage(key, data) {
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch (e) {
+        showToast('ไม่สามารถบันทึกข้อมูลลงเบราว์เซอร์ได้', 'error');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ระบบจับเวลาอ่านหนังสือและจำลองสนามสอบ (พร้อมเสียงกระดิ่งเบาๆ)
+    // -------------------------------------------------------------------------
+    let timerSeconds = 90 * 60;
+    let timerInitialSeconds = 90 * 60;
+    let timerInterval = null;
+    let isTimerRunning = false;
+
+    function formatTime(totalSec) {
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return [hrs, mins, secs].map(v => String(v).padStart(2, '0')).join(':');
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+    }
+
+    function setTimerMode(minutes, label) {
+      pauseTimer();
+      timerInitialSeconds = minutes * 60;
+      timerSeconds = timerInitialSeconds;
+      document.getElementById('timer-label').textContent = label;
+      updateTimerDisplay();
+      showToast(`ตั้งเวลา: ${label}`, 'info');
+    }
+
+    function startTimer() {
+      if (isTimerRunning) return;
+      if (timerSeconds <= 0) {
+        timerSeconds = timerInitialSeconds;
+      }
+      isTimerRunning = true;
+      document.getElementById('btn-timer-start').classList.add('hidden');
+      document.getElementById('btn-timer-pause').classList.remove('hidden');
+
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerDisplay();
+        } else {
+          pauseTimer();
+          playChimeSound();
+          showToast('ครบกำหนดเวลาที่ตั้งไว้แล้ว! ยอดเยี่ยมมาก', 'success');
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      isTimerRunning = false;
+      clearInterval(timerInterval);
+      document.getElementById('btn-timer-start').classList.remove('hidden');
+      document.getElementById('btn-timer-pause').classList.add('hidden');
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = timerInitialSeconds;
+      updateTimerDisplay();
+    }
+
+    // สร้างเสียงกระดิ่งแจ้งเตือนเบาๆ ด้วย Web Audio API (ไม่ใช้ไฟล์เสียงภายนอก)
+    function playChimeSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.12, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.8);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.8);
+        });
+      } catch (e) {
+        // กรณีเบราว์เซอร์ปิดเสียงอัตโนมัติ
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. ระบบเปลี่ยนแท็บและคำนวณความคืบหน้ารวม (%)
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-navy-900', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+      const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+      activeBtn.classList.add('bg-white', 'text-navy-900', 'shadow-sm');
+      activeBtn.classList.remove('text-slate-600');
+    }
+
+    function updateOverallProgress() {
+      let totalDays = 0;
+      let completedCount = 0;
+
+      Object.values(SCHEDULE_DATA).forEach(monthObj => {
+        monthObj.days.forEach(day => {
+          totalDays++;
+          if (state.completedDays[day.id]) {
+            completedCount++;
+          }
+        });
+      });
+
+      const percent = totalDays > 0 ? Math.round((completedCount / totalDays) * 100) : 0;
+      document.getElementById('overall-progress-text').textContent = `${percent}%`;
+      document.getElementById('overall-progress-bar').style.width = `${percent}%`;
+      document.getElementById('overall-progress-count').textContent = `อ่านจบแล้ว ${completedCount} / ${totalDays} วัน`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. แสดงผลแท็บที่ 1: ทางเข้าเนื้อหารายวิชา & ทางเข้าส่วนตัว
+    // -------------------------------------------------------------------------
+    function renderPortals() {
+      // 0) ช่อง YouTube ติวสอบ ก.พ. แนะนำ
+      const ytGrid = document.getElementById('youtube-channels-grid');
+      if (ytGrid) {
+        ytGrid.innerHTML = YOUTUBE_CHANNELS.map(ch => `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-rose-300 transition flex flex-col justify-between gap-2.5">
+            <div>
+              <div class="font-bold text-navy-900 text-sm">${ch.name}</div>
+              <div class="text-xs text-slate-600 mt-0.5">${ch.specialty}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <a href="${ch.channelUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold text-center transition">
+                <i class="fa-brands fa-youtube mr-1"></i>เปิดช่องติว
+              </a>
+              <a href="${ch.searchUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold transition" title="ค้นหาคลิปติวทั้งหมด">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </a>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // 1) หมวดวิชากฎหมาย 6 ฉบับ (มี 3 ปุ่ม: อ่านสรุปจุดออกสอบในเว็บ, คัดลอกชื่อ & เปิดกฤษฎีกา, คลิปติว YouTube)
+      const lawGrid = document.getElementById('law-portals-grid');
+      lawGrid.innerHTML = LAW_RESOURCES.map(law => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold">${law.num}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-navy-900 text-white text-xs font-bold">${law.questions}</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base leading-snug mb-2">${law.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-4"><strong class="text-slate-800">จุดเน้นออกสอบ:</strong> ${law.focus}</p>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <button onclick="openSummaryModal('${law.id}')" class="w-full px-3 py-2.5 rounded-xl bg-navy-900 hover:bg-blue-800 text-white text-xs font-semibold text-center transition flex items-center justify-center gap-1.5 shadow-xs">
+              <i class="fa-solid fa-file-lines text-sky-300"></i><span>อ่านสรุปจุดออกสอบ (ในเว็บ)</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="${law.krisdikaUrl}" onclick="copyLawTitle('${escapeHtml(law.title)}')" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold text-center transition flex items-center justify-center gap-1" title="คัดลอกชื่อกฎหมายอัตโนมัติและเปิดเว็บกฤษฎีกา">
+                <i class="fa-solid fa-book-bookmark text-amber-600"></i><span>ตัวบทเต็ม (กฤษฎีกา)</span>
+              </a>
+              <a href="${law.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 text-xs font-semibold text-center transition flex items-center justify-center gap-1">
+                <i class="fa-brands fa-youtube"></i><span>คลิปติว YouTube</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      // 2) หมวดวิชาคณิตศาสตร์ 7 หัวข้อ (มีปุ่มดูสูตรลัดในเว็บ + ปุ่มค้นหาคลิปสอน YouTube)
+      const mathGrid = document.getElementById('math-portals-grid');
+      mathGrid.innerHTML = MATH_RESOURCES.map(math => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[11px] font-semibold text-blue-600">${math.priority}</span>
+              <span class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-bold shrink-0">${math.questions}</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base mb-1.5">${math.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">${math.desc}</p>
+          </div>
+          <div class="space-y-1.5 pt-3 border-t border-slate-100">
+            <button onclick="openSummaryModal('${math.id}')" class="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-square-root-variable text-blue-600"></i><span>ดูสูตรลัดและเทคนิค (ในเว็บ)</span>
+            </button>
+            <a href="${math.searchUrl}" target="_blank" rel="noopener noreferrer" class="w-full px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 text-center">
+              <i class="fa-brands fa-youtube"></i><span>คลิปติวตั้งแต่ศูนย์ (YouTube)</span>
+            </a>
+          </div>
+        </div>
+      `).join('');
+
+      // 3) หมวดวิชาภาษาไทยและภาษาอังกฤษ
+      const langGrid = document.getElementById('lang-portals-grid');
+      langGrid.innerHTML = LANG_RESOURCES.map(item => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${item.badgeColor}">${item.subject}</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-white text-xs font-bold">${item.questions}</span>
+            </div>
+            <h3 class="font-bold text-navy-900 text-base mb-1.5">${item.title}</h3>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">${item.desc}</p>
+          </div>
+          <div class="space-y-1.5 pt-3 border-t border-slate-100">
+            ${item.summaryHtml ? `
+              <button onclick="openSummaryModal('${item.id}')" class="w-full px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-lightbulb text-indigo-600"></i><span>ดูเทคนิคทำข้อสอบ (ในเว็บ)</span>
+              </button>
+            ` : ''}
+            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="w-full px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 text-xs font-semibold transition flex items-center justify-center gap-1.5 text-center">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i><span>${item.btnLabel}</span>
+            </a>
+          </div>
+        </div>
+      `).join('');
+
+      // 4) ทางเข้าส่วนตัวของฉัน
+      const customContainer = document.getElementById('custom-links-container');
+      if (state.customLinks.length === 0) {
+        customContainer.innerHTML = `<div class="col-span-full text-center py-6 text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">ยังไม่มีทางลัดส่วนตัว กดปุ่ม "เพิ่มทางลัดใหม่" ด้านบนเพื่อเพิ่มลิงก์โฟลเดอร์ Google Drive หรือไฟล์ PDF ของคุณ</div>`;
+      } else {
+        customContainer.innerHTML = state.customLinks.map(link => `
+          <div class="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition">
+            <a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 group">
+              <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold bg-blue-100 text-blue-800 mb-1">${escapeHtml(link.category)}</span>
+              <div class="font-semibold text-sm text-navy-900 group-hover:text-blue-600 truncate">
+                <i class="fa-solid fa-link text-blue-500 mr-1.5 text-xs"></i>${escapeHtml(link.title)}
+              </div>
+            </a>
+            <button onclick="deleteCustomLink('${link.id}')" class="p-2 text-slate-400 hover:text-rose-600 rounded-lg transition" title="ลบทางลัด">
+              <i class="fa-solid fa-trash-can text-sm"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleCustomLinkForm() {
+      document.getElementById('custom-link-form').classList.toggle('hidden');
+    }
+
+    function addCustomLink(e) {
+      e.preventDefault();
+      const title = document.getElementById('custom-link-title').value.trim();
+      const category = document.getElementById('custom-link-category').value;
+      const url = document.getElementById('custom-link-url').value.trim();
+
+      if (!title || !url) return;
+
+      state.customLinks.unshift({
+        id: 'link-' + Date.now(),
+        title,
+        category,
+        url
+      });
+      saveToStorage(STORAGE_KEYS.CUSTOM_LINKS, state.customLinks);
+      renderPortals();
+      e.target.reset();
+      toggleCustomLinkForm();
+      showToast('บันทึกทางลัดส่วนตัวเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteCustomLink(id) {
+      state.customLinks = state.customLinks.filter(item => item.id !== id);
+      saveToStorage(STORAGE_KEYS.CUSTOM_LINKS, state.customLinks);
+      renderPortals();
+      showToast('ลบทางลัดส่วนตัวเรียบร้อยแล้ว', 'info');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. แสดงผลแท็บที่ 2: ตารางอ่าน 4 เดือน + ทางเข้าตามวัน
+    // -------------------------------------------------------------------------
+    function selectMonth(monthKey) {
+      state.selectedMonth = monthKey;
+      state.selectedWeek = 'all';
+
+      document.querySelectorAll('.month-select-btn').forEach(btn => {
+        btn.classList.remove('bg-navy-900', 'text-white', 'border-navy-900', 'shadow-sm');
+        btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById(`month-btn-${monthKey}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-navy-900', 'text-white', 'border-navy-900', 'shadow-sm');
+        activeBtn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+      }
+
+      updateWeekFilterButtons();
+      renderSchedule();
+    }
+
+    function selectWeek(weekVal) {
+      state.selectedWeek = weekVal;
+      updateWeekFilterButtons();
+      renderSchedule();
+    }
+
+    function toggleUnreadOnly() {
+      state.unreadOnly = !state.unreadOnly;
+      const btn = document.getElementById('btn-unread-only');
+      if (state.unreadOnly) {
+        btn.classList.add('bg-amber-600', 'text-white', 'border-amber-600');
+        btn.classList.remove('bg-slate-100', 'text-slate-700', 'border-slate-200');
+      } else {
+        btn.classList.remove('bg-amber-600', 'text-white', 'border-amber-600');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'border-slate-200');
+      }
+      renderSchedule();
+    }
+
+    function updateWeekFilterButtons() {
+      document.querySelectorAll('.week-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-blue-600', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-600');
+      });
+      const activeWeekBtn = document.getElementById(`week-btn-${state.selectedWeek}`);
+      if (activeWeekBtn) {
+        activeWeekBtn.classList.add('bg-blue-600', 'text-white');
+        activeWeekBtn.classList.remove('bg-slate-100', 'text-slate-600');
+      }
+    }
+
+    function toggleDayComplete(dayId) {
+      if (state.completedDays[dayId]) {
+        delete state.completedDays[dayId];
+      } else {
+        state.completedDays[dayId] = true;
+      }
+      saveToStorage(STORAGE_KEYS.COMPLETED_DAYS, state.completedDays);
+      updateOverallProgress();
+      renderSchedule();
+    }
+
+    function renderSchedule() {
+      let targetDays = [];
+      let goalText = '';
+      let periodLabel = '';
+
+      if (state.selectedMonth === 'all') {
+        targetDays = [
+          ...SCHEDULE_DATA.dec.days,
+          ...SCHEDULE_DATA.jan.days,
+          ...SCHEDULE_DATA.feb.days,
+          ...SCHEDULE_DATA.mar.days
+        ];
+        goalText = 'ภาพรวมแผนอ่านหนังสือครบทั้ง 4 เดือน (ธันวาคม 2569 – มีนาคม 2570) แบ่งเวลาวันธรรมดา 15:20–16:50 น. และวันเสาร์-อาทิตย์ 09:30–11:30 / 14:00–16:00 น.';
+        periodLabel = 'ทั้ง 4 เดือน';
+      } else {
+        const monthData = SCHEDULE_DATA[state.selectedMonth];
+        targetDays = monthData.days;
+        goalText = monthData.goal;
+        periodLabel = monthData.name;
+      }
+
+      document.getElementById('month-goal-text').textContent = goalText;
+
+      const periodTotal = targetDays.length;
+      const periodDone = targetDays.filter(d => state.completedDays[d.id]).length;
+      document.getElementById('month-progress-badge').textContent = `${periodLabel}: อ่านจบแล้ว ${periodDone} / ${periodTotal} วัน`;
+
+      let filteredDays = state.selectedWeek === 'all'
+        ? targetDays
+        : targetDays.filter(d => d.week === state.selectedWeek);
+
+      if (state.unreadOnly) {
+        filteredDays = filteredDays.filter(d => !state.completedDays[d.id]);
+      }
+
+      const monthNamesMap = {
+        dec: 'ธันวาคม 2569',
+        jan: 'มกราคม 2570',
+        feb: 'กุมภาพันธ์ 2570',
+        mar: 'มีนาคม 2570'
+      };
+
+      const container = document.getElementById('schedule-days-list');
+      if (filteredDays.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
+            <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2 block"></i>
+            ไม่พบรายการที่ค้างอ่านในช่วงที่เลือก ยอดเยี่ยมมาก!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredDays.map(day => {
+        const isDone = Boolean(state.completedDays[day.id]);
+        const cardBg = isDone ? 'bg-emerald-50/40 border-emerald-200' : 'bg-white border-slate-200 hover:border-blue-300';
+
+        // ปุ่ม "เปิดเนื้อหาวันนี้" และปุ่มอ่านสรุปในเว็บ
+        let actionButtonsHtml = '';
+        if (day.summaryId || (day.links && day.links.length > 0)) {
+          const summaryBtnHtml = day.summaryId
+            ? `<button onclick="openSummaryModal('${day.summaryId}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-blue-800 text-white text-xs font-semibold shadow-xs transition">
+                 <i class="fa-solid fa-book-open text-sky-300 text-[11px]"></i>
+                 <span>อ่านสรุป/สูตรลัดวันนี้ (ในเว็บ)</span>
+               </button>`
+            : '';
+
+          const linksHtml = (day.links || []).map((l, index) => `
+            <a href="${l.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl ${index === 0 ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-sky-100 hover:bg-sky-200 text-navy-900'} text-xs font-semibold shadow-xs transition">
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+              <span>${index === 0 ? 'เปิดเนื้อหาวันนี้: ' : 'เนื้อหาเสริม: '}${l.label}</span>
+            </a>
+          `).join('');
+
+          actionButtonsHtml = `
+            <div class="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
+              ${summaryBtnHtml}
+              ${linksHtml}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl border p-4 sm:p-5 shadow-xs transition ${cardBg}">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                <!-- ช่องติ๊ก "อ่านจบแล้ว" -->
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none mt-0.5 shrink-0">
+                  <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleDayComplete('${day.id}')" class="sr-only">
+                  <span class="w-7 h-7 rounded-xl border-2 flex items-center justify-center transition ${isDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 bg-white hover:border-blue-500 text-transparent'}">
+                    <i class="fa-solid fa-check text-sm"></i>
+                  </span>
+                </label>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    ${state.selectedMonth === 'all' ? `<span class="px-2 py-0.5 rounded-md bg-navy-900 text-white text-[11px] font-semibold">${monthNamesMap[day.month]}</span>` : ''}
+                    <span class="font-heading font-bold text-base sm:text-lg ${isDone ? 'line-through text-slate-400' : 'text-navy-900'}">${day.date}</span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-blue-100 text-blue-800 text-xs font-mono font-semibold">
+                      <i class="fa-regular fa-clock mr-1"></i>${day.time}
+                    </span>
+                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">${day.tag}</span>
+                  </div>
+
+                  <ul class="space-y-1.5 text-sm ${isDone ? 'text-slate-500' : 'text-slate-700'}">
+                    ${day.tasks.map(t => `<li class="flex items-start gap-2"><span class="text-blue-500 mt-1">•</span><span>${t}</span></li>`).join('')}
+                  </ul>
+
+                  ${actionButtonsHtml}
+                </div>
+              </div>
+
+              <!-- ปุ่มติ๊ก "อ่านจบแล้ว" แบบข้อความชัดเจนด้านขวา -->
+              <button onclick="toggleDayComplete('${day.id}')" class="self-start sm:self-center shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border-slate-200 hover:border-emerald-300'}">
+                <i class="fa-solid ${isDone ? 'fa-circle-check' : 'fa-circle'}"></i>
+                <span>${isDone ? 'อ่านจบแล้ว' : 'ทำเครื่องหมายอ่านจบแล้ว'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. แสดงผลแท็บที่ 3: ตารางบันทึกผลสอบจำลอง & สมุดบันทึกข้อผิดพลาด
+    // -------------------------------------------------------------------------
+    function addMockScore(e) {
+      e.preventDefault();
+      const dateVal = document.getElementById('mock-date').value;
+      const title = document.getElementById('mock-title').value.trim();
+      const thinking = Number(document.getElementById('mock-thinking').value);
+      const english = Number(document.getElementById('mock-english').value);
+      const law = Number(document.getElementById('mock-law').value);
+      const note = document.getElementById('mock-note').value.trim();
+
+      state.mockScores.unshift({
+        id: 'mock-' + Date.now(),
+        date: dateVal,
+        title,
+        thinking,
+        english,
+        law,
+        note
+      });
+
+      saveToStorage(STORAGE_KEYS.MOCK_SCORES, state.mockScores);
+      renderMockScores();
+      e.target.reset();
+      setDefaultMockDate();
+      showToast('บันทึกผลสอบจำลองเรียบร้อยแล้ว', 'success');
+    }
+
+    function deleteMockScore(id) {
+      state.mockScores = state.mockScores.filter(m => m.id !== id);
+      saveToStorage(STORAGE_KEYS.MOCK_SCORES, state.mockScores);
+      renderMockScores();
+      showToast('ลบรายการผลสอบจำลองแล้ว', 'info');
+    }
+
+    function formatThaiDate(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const thaiMonths = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const day = Number(parts[2]);
+      const month = thaiMonths[Number(parts[1]) - 1] || parts[1];
+      const year = Number(parts[0]) + 543;
+      return `${day} ${month} ${year}`;
+    }
+
+    function renderMockScores() {
+      const tbody = document.getElementById('mock-scores-tbody');
+      if (state.mockScores.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-8 px-4 text-center text-sm text-slate-400">
+              ยังไม่มีประวัติผลสอบจำลอง กรอกคะแนนด้านบนเพื่อคำนวณเปอร์เซ็นต์และตรวจเกณฑ์ผ่านอัตโนมัติ
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = state.mockScores.map(m => {
+        const pctThinking = Math.round((m.thinking / 50) * 100);
+        const pctEnglish = Math.round((m.english / 25) * 100);
+        const pctLaw = Math.round((m.law / 25) * 100);
+        const totalScore = m.thinking + m.english + m.law;
+
+        const passThinking = m.thinking >= 30;
+        const passEnglish = m.english >= 13;
+        const passLaw = m.law >= 15;
+        const passAll = passThinking && passEnglish && passLaw;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 whitespace-nowrap text-xs sm:text-sm text-slate-600">${formatThaiDate(m.date)}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-navy-900 text-xs sm:text-sm">${escapeHtml(m.title)}</div>
+              ${m.note ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(m.note)}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-center font-mono text-xs sm:text-sm ${passThinking ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}">
+              ${m.thinking}/50 (${pctThinking}%)
+            </td>
+            <td class="py-3 px-4 text-center font-mono text-xs sm:text-sm ${passEnglish ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}">
+              ${m.english}/25 (${pctEnglish}%)
+            </td>
+            <td class="py-3 px-4 text-center font-mono text-xs sm:text-sm ${passLaw ? 'text-emerald-700 font-bold' : 'text-rose-600 font-bold'}">
+              ${m.law}/25 (${pctLaw}%)
+            </td>
+            <td class="py-3 px-4 text-center font-mono font-bold text-navy-900 text-xs sm:text-sm">
+              ${totalScore}/100
+            </td>
+            <td class="py-3 px-4 text-center whitespace-nowrap">
+              <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${passAll ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">
+                ${passAll ? 'ผ่านเกณฑ์ทุกวิชา' : 'ต้องซ่อมเสริม'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="deleteMockScore('${m.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition" title="ลบรายการ">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // สมุดบันทึกข้อผิดพลาด
+    function saveErrorLog(e) {
+      e.preventDefault();
+      const editId = document.getElementById('error-edit-id').value;
+      const subject = document.getElementById('error-subject').value;
+      const mistake = document.getElementById('error-mistake').value.trim();
+      const solution = document.getElementById('error-solution').value.trim();
+
+      if (editId) {
+        const idx = state.errorLogs.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          state.errorLogs[idx] = { ...state.errorLogs[idx], subject, mistake, solution };
+        }
+        cancelEditErrorLog();
+        showToast('แก้ไขรายการข้อผิดพลาดเรียบร้อยแล้ว', 'success');
+      } else {
+        state.errorLogs.unshift({
+          id: 'err-' + Date.now(),
+          subject,
+          mistake,
+          solution,
+          reviewed: false,
+          createdAt: new Date().toLocaleDateString('th-TH')
+        });
+        showToast('บันทึกข้อผิดพลาดเรียบร้อยแล้ว', 'success');
+      }
+
+      saveToStorage(STORAGE_KEYS.ERROR_LOGS, state.errorLogs);
+      renderErrorLogs();
+      e.target.reset();
+    }
+
+    function toggleErrorReviewed(id) {
+      const idx = state.errorLogs.findIndex(item => item.id === id);
+      if (idx !== -1) {
+        state.errorLogs[idx].reviewed = !state.errorLogs[idx].reviewed;
+        saveToStorage(STORAGE_KEYS.ERROR_LOGS, state.errorLogs);
+        renderErrorLogs();
+      }
+    }
+
+    function editErrorLog(id) {
+      const item = state.errorLogs.find(e => e.id === id);
+      if (!item) return;
+
+      document.getElementById('error-edit-id').value = item.id;
+      document.getElementById('error-subject').value = item.subject;
+      document.getElementById('error-mistake').value = item.mistake;
+      document.getElementById('error-solution').value = item.solution;
+
+      document.getElementById('btn-cancel-error-edit').classList.remove('hidden');
+      document.getElementById('btn-submit-error').innerHTML = '<i class="fa-solid fa-check mr-1.5"></i>บันทึกการแก้ไข';
+      document.getElementById('error-mistake').focus();
+    }
+
+    function cancelEditErrorLog() {
+      document.getElementById('error-edit-id').value = '';
+      document.getElementById('error-log-form').reset();
+      document.getElementById('btn-cancel-error-edit').classList.add('hidden');
+      document.getElementById('btn-submit-error').innerHTML = '<i class="fa-solid fa-pen-to-square mr-1.5"></i>บันทึกข้อผิดพลาด';
+    }
+
+    function deleteErrorLog(id) {
+      state.errorLogs = state.errorLogs.filter(e => e.id !== id);
+      saveToStorage(STORAGE_KEYS.ERROR_LOGS, state.errorLogs);
+      renderErrorLogs();
+      showToast('ลบรายการข้อผิดพลาดเรียบร้อยแล้ว', 'info');
+    }
+
+    function filterErrorLogs(filterVal) {
+      state.errorFilter = filterVal;
+      document.querySelectorAll('.err-filter-btn').forEach(btn => {
+        if (btn.dataset.filter === filterVal) {
+          btn.classList.add('bg-blue-600', 'text-white');
+          btn.classList.remove('bg-slate-100', 'text-slate-600');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-600');
+        }
+      });
+      renderErrorLogs();
+    }
+
+    function renderErrorLogs() {
+      const container = document.getElementById('error-logs-list');
+      const filtered = state.errorFilter === 'all'
+        ? state.errorLogs
+        : state.errorLogs.filter(item => item.subject === state.errorFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 px-4 text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            ยังไม่มีรายการข้อผิดพลาดในหมวดนี้ ใช้ฟอร์มด้านซ้ายเพื่อบันทึกข้อที่ทำผิดหรือจุดที่มักจำสับสน
+          </div>
+        `;
+        return;
+      }
+
+      const subjectBadges = {
+        'วิชากฎหมาย': 'bg-amber-100 text-amber-800',
+        'วิชาคณิตศาสตร์': 'bg-blue-100 text-blue-800',
+        'วิชาภาษาไทย': 'bg-sky-100 text-sky-800',
+        'วิชาภาษาอังกฤษ': 'bg-indigo-100 text-indigo-800'
+      };
+
+      container.innerHTML = filtered.map(item => `
+        <div class="p-4 rounded-xl border transition space-y-2 ${item.reviewed ? 'bg-emerald-50/40 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-blue-300'}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-bold ${subjectBadges[item.subject] || 'bg-slate-200 text-slate-800'}">${escapeHtml(item.subject)}</span>
+              <button onclick="toggleErrorReviewed('${item.id}')" class="px-2.5 py-0.5 rounded-md text-xs font-semibold border transition flex items-center gap-1 ${item.reviewed ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300 hover:border-emerald-400'}">
+                <i class="fa-solid ${item.reviewed ? 'fa-circle-check' : 'fa-clock-rotate-left'}"></i>
+                <span>${item.reviewed ? 'ทบทวนซ้ำแล้ว' : 'รอทบทวนซ้ำ'}</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="editErrorLog('${item.id}')" class="p-1.5 text-slate-400 hover:text-blue-600 rounded-lg transition" title="แก้ไข">
+                <i class="fa-solid fa-pen text-xs"></i>
+              </button>
+              <button onclick="deleteErrorLog('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg transition" title="ลบ">
+                <i class="fa-solid fa-trash-can text-xs"></i>
+              </button>
+            </div>
+          </div>
+          <div class="text-sm text-rose-700 font-semibold">
+            <span class="text-slate-500 font-normal">จุดที่ผิด/สับสน:</span> ${escapeHtml(item.mistake)}
+          </div>
+          <div class="text-sm text-emerald-800 bg-white p-2.5 rounded-lg border border-emerald-200/80">
+            <strong class="text-emerald-700">วิธีคิดที่ถูกต้อง:</strong> ${escapeHtml(item.solution)}
+          </div>
+          <div class="text-[11px] text-slate-400">บันทึกเมื่อ ${item.createdAt}</div>
+        </div>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. แสดงผลแท็บที่ 4: รายการตรวจสอบความพร้อมก่อนวันสอบจริง
+    // -------------------------------------------------------------------------
+    function toggleChecklistItem(id) {
+      const idx = state.checklist.findIndex(c => c.id === id);
+      if (idx !== -1) {
+        state.checklist[idx].done = !state.checklist[idx].done;
+        saveToStorage(STORAGE_KEYS.CHECKLIST, state.checklist);
+        renderChecklist();
+      }
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('exam-checklist-container');
+      const doneCount = state.checklist.filter(c => c.done).length;
+      document.getElementById('checklist-progress-badge').textContent = `พร้อมแล้ว ${doneCount} / ${state.checklist.length} รายการ`;
+
+      container.innerHTML = state.checklist.map(item => `
+        <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition select-none ${item.done ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200 hover:border-blue-300'}">
+          <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="sr-only">
+          <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 mt-0.5 transition ${item.done ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white border-slate-300 text-transparent'}">
+            <i class="fa-solid fa-check text-xs"></i>
+          </span>
+          <span class="text-xs sm:text-sm leading-relaxed ${item.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium'}">
+            ${escapeHtml(item.text)}
+          </span>
+        </label>
+      `).join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. ฟังก์ชันเสริม: กล่องแจ้งเตือน กล่องยืนยัน และป้องกันอักขระพิเศษ
+    // -------------------------------------------------------------------------
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-navy-900 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-exclamation',
+        info: 'fa-circle-info'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function openResetConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      document.getElementById('confirm-modal-title').textContent = 'ยืนยันการล้างข้อมูลทั้งหมด?';
+      document.getElementById('confirm-modal-message').textContent = 'ข้อมูลการติ๊กตารางอ่านหนังสือ คะแนนสอบจำลอง และสมุดบันทึกข้อผิดพลาดทั้งหมดจะถูกล้างกลับเป็นค่าเริ่มต้น';
+      const okBtn = document.getElementById('confirm-modal-ok-btn');
+      okBtn.onclick = () => {
+        Object.values(STORAGE_KEYS).forEach(k => localStorage.removeItem(k));
+        state.completedDays = {};
+        state.customLinks = [];
+        state.mockScores = [];
+        state.errorLogs = [];
+        state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+        updateOverallProgress();
+        renderPortals();
+        renderSchedule();
+        renderMockScores();
+        renderErrorLogs();
+        renderChecklist();
+        closeConfirmModal();
+        showToast('ล้างข้อมูลความคืบหน้าทั้งหมดเรียบร้อยแล้ว', 'info');
+      };
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // คัดลอกชื่อกฎหมายอัตโนมัติเมื่อกดเปิดพอร์ทัลกฤษฎีกา (ใช้ document.execCommand ตามมาตรฐาน iFrame)
+    function copyLawTitle(lawTitle) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = lawTitle;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        showToast(`คัดลอกชื่อ "${lawTitle}" แล้ว นำไปวางค้นหาในหน้าเว็บกฤษฎีกาได้ทันที`, 'success');
+      } catch (e) {
+        // กรณีคัดลอกไม่สำเร็จ
+      }
+    }
+
+    // เปิดหน้าต่างอ่านสรุปเนื้อหาจุดออกสอบและสูตรลัดในตัวแอป
+    function openSummaryModal(resourceId) {
+      const modal = document.getElementById('study-summary-modal');
+      const badgeEl = document.getElementById('summary-modal-badge');
+      const titleEl = document.getElementById('summary-modal-title');
+      const bodyEl = document.getElementById('summary-modal-body');
+      const footerEl = document.getElementById('summary-modal-footer');
+
+      if (resourceId === 'law-compare') {
+        badgeEl.textContent = 'วิชากฎหมาย • สรุปรวมครบทั้ง 6 ฉบับ (25 ข้อ)';
+        titleEl.textContent = 'ตารางเปรียบเทียบกฎหมายทั้ง 6 ฉบับ (ผู้รักษาการ / ระยะเวลา / อายุความ / จุดหลอก)';
+        bodyEl.innerHTML = `
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-navy-900 text-white">
+                  <th class="py-2.5 px-3 font-semibold">ฉบับที่ / ชื่อกฎหมาย</th>
+                  <th class="py-2.5 px-3 font-semibold">ผู้รักษาการ</th>
+                  <th class="py-2.5 px-3 font-semibold">ตัวเลขระยะเวลา &amp; อายุความสำคัญ</th>
+                  <th class="py-2.5 px-3 font-semibold">จุดหลอกที่ออกสอบบ่อย</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="bg-white">
+                  <td class="py-2.5 px-3 font-bold text-navy-900">1. พ.ร.บ. ระเบียบบริหารราชการแผ่นดิน 2534 (6 ข้อ)</td>
+                  <td class="py-2.5 px-3">นายกรัฐมนตรี</td>
+                  <td class="py-2.5 px-3">• ตั้ง/ยุบ <strong>จังหวัด</strong> = พ.ร.บ. (เป็นนิติบุคคล)<br>• ตั้ง/ยุบ <strong>อำเภอ</strong> = พ.ร.ฎ. (ไม่เป็นนิติบุคคล)</td>
+                  <td class="py-2.5 px-3">ปฏิบัติราชการแทน (มอบอำนาจเป็นหนังสือ) vs รักษาราชการแทน (ไม่อยู่/ทำไม่ได้)</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="py-2.5 px-3 font-bold text-navy-900">2. พ.ร.ฎ. บริหารกิจการบ้านเมืองที่ดี 2546 (6 ข้อ)</td>
+                  <td class="py-2.5 px-3">นายกรัฐมนตรี</td>
+                  <td class="py-2.5 px-3">• แผนปฏิบัติราชการ = <strong>แผน 5 ปี</strong><br>• ทบทวนภารกิจ = ทุก <strong>5 ปี</strong><br>• ส่วนราชการตอบประสานงาน / ตอบประชาชน = <strong>15 วัน</strong></td>
+                  <td class="py-2.5 px-3">เป้าหมาย 7 ประการ (มาตรา 6) มักสลับคำว่า "ประโยชน์สุข" กับ "ผลสัมฤทธิ์"</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="py-2.5 px-3 font-bold text-navy-900">3. พ.ร.บ. วิธีปฏิบัติราชการทางปกครอง 2539 (6 ข้อ)</td>
+                  <td class="py-2.5 px-3">นายกรัฐมนตรี</td>
+                  <td class="py-2.5 px-3">• อุทธรณ์คำสั่ง = <strong>15 วัน</strong> (พิจารณา 30+30 วัน)<br>• เพิกถอนคำสั่งให้ประโยชน์ = <strong>90 วัน</strong><br>• แจ้งไปรษณีย์ในประเทศ = <strong>7 วัน</strong> / ต่างประเทศ = <strong>15 วัน</strong></td>
+                  <td class="py-2.5 px-3">"กฎ" (บังคับทั่วไป) vs "คำสั่งทางปกครอง" (เฉพาะราย) และ 9 กิจการที่ได้รับยกเว้น</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="py-2.5 px-3 font-bold text-navy-900">4. พ.ร.บ. มาตรฐานทางจริยธรรม 2562 (3 ข้อ)</td>
+                  <td class="py-2.5 px-3">นายกรัฐมนตรี</td>
+                  <td class="py-2.5 px-3">• มาตรฐานทางจริยธรรม = <strong>7 ประการ</strong> (มาตรา 5)<br>• วาระกรรมการผู้ทรงคุณวุฒิ ก.ม.จ. = <strong>3 ปี</strong> (ไม่เกิน 2 วาระ)</td>
+                  <td class="py-2.5 px-3">เลขาธิการ ก.พ. เป็นกรรมการและเลขานุการ ก.ม.จ.</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="py-2.5 px-3 font-bold text-navy-900">5. พ.ร.บ. ความรับผิดทางละเมิดฯ 2539 (2 ข้อ)</td>
+                  <td class="py-2.5 px-3">นายกรัฐมนตรี</td>
+                  <td class="py-2.5 px-3">• หน่วยงานพิจารณาคำขอ = <strong>180 วัน</strong> (+180 วัน)<br>• อายุความไล่เบี้ย (จ่ายผู้เสียหายแล้ว) = <strong>1 ปี</strong><br>• อายุความละเมิดต่อหน่วยงานโดยตรง = <strong>2 ปี</strong></td>
+                  <td class="py-2.5 px-3">ในหน้าที่ฟ้องหน่วยงาน (ไล่เบี้ยได้เฉพาะ <strong>จงใจ/ประมาทร้ายแรง</strong>) นอกหน้าที่ฟ้องเจ้าหน้าที่ส่วนตัว</td>
+                </tr>
+                <tr class="bg-slate-50">
+                  <td class="py-2.5 px-3 font-bold text-navy-900">6. ประมวลกฎหมายอาญาฯ ม.147–166 (2 ข้อ)</td>
+                  <td class="py-2.5 px-3">-</td>
+                  <td class="py-2.5 px-3">• ม.147 ยักยอกทรัพย์ / ม.148 ข่มขืนใจ<br>• ม.149 เรียกรับสินบน / ม.157 ปฏิบัติหรือละเว้นโดยมิชอบ</td>
+                  <td class="py-2.5 px-3">ตัวการต้องเป็น "เจ้าพนักงาน" คนธรรมดาร่วมทำผิดถือเป็น "ผู้สนับสนุน"</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        footerEl.innerHTML = `
+          <a href="${ytSearch('สรุปกฎหมาย ก.พ. 6 ฉบับ')}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+            <i class="fa-brands fa-youtube"></i><span>เปิดคลิปสรุปรวมกฎหมาย 6 ฉบับ (YouTube)</span>
+          </a>
+          <button onclick="closeSummaryModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">ปิดหน้าต่าง</button>
+        `;
+        modal.classList.remove('hidden');
+        return;
+      }
+
+      const lawItem = LAW_RESOURCES.find(l => l.id === resourceId);
+      const mathItem = MATH_RESOURCES.find(m => m.id === resourceId);
+      const langItem = LANG_RESOURCES.find(lg => lg.id === resourceId);
+
+      if (lawItem) {
+        badgeEl.textContent = `วิชากฎหมาย • ${lawItem.num} (${lawItem.questions})`;
+        titleEl.textContent = lawItem.title;
+        bodyEl.innerHTML = lawItem.summaryHtml;
+        footerEl.innerHTML = `
+          <div class="flex flex-wrap gap-2">
+            <a href="${lawItem.krisdikaUrl}" onclick="copyLawTitle('${escapeHtml(lawItem.title)}')" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-book-bookmark"></i><span>ค้นหาตัวบทเต็ม (กฤษฎีกา)</span>
+            </a>
+            <a href="${lawItem.youtubeUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+              <i class="fa-brands fa-youtube"></i><span>คลิปติวสรุป (YouTube)</span>
+            </a>
+          </div>
+          <button onclick="closeSummaryModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">ปิดหน้าต่าง</button>
+        `;
+        modal.classList.remove('hidden');
+      } else if (mathItem) {
+        badgeEl.textContent = `วิชาคณิตศาสตร์ • ${mathItem.questions}`;
+        titleEl.textContent = `สรุปสูตรลัดและเทคนิค: ${mathItem.title}`;
+        bodyEl.innerHTML = mathItem.formulaHtml;
+        footerEl.innerHTML = `
+          <a href="${mathItem.searchUrl}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+            <i class="fa-brands fa-youtube"></i><span>คลิปติวตั้งแต่ศูนย์ (YouTube)</span>
+          </a>
+          <button onclick="closeSummaryModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">ปิดหน้าต่าง</button>
+        `;
+        modal.classList.remove('hidden');
+      } else if (langItem && langItem.summaryHtml) {
+        badgeEl.textContent = `${langItem.subject} • ${langItem.questions}`;
+        titleEl.textContent = `เทคนิคทำข้อสอบ: ${langItem.title}`;
+        bodyEl.innerHTML = langItem.summaryHtml;
+        footerEl.innerHTML = `
+          <a href="${langItem.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i><span>${langItem.btnLabel}</span>
+          </a>
+          <button onclick="closeSummaryModal()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold transition">ปิดหน้าต่าง</button>
+        `;
+        modal.classList.remove('hidden');
+      }
+    }
+
+    function closeSummaryModal() {
+      document.getElementById('study-summary-modal').classList.add('hidden');
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. ระบบสำรองข้อมูล (Export JSON) และกู้คืนข้อมูล (Import JSON)
+    // -------------------------------------------------------------------------
+    function exportBackupJson() {
+      const backupPayload = {
+        app: 'OCSC_2570_eExam_Study_Hub',
+        exportedAt: new Date().toISOString(),
+        data: {
+          completedDays: state.completedDays,
+          customLinks: state.customLinks,
+          mockScores: state.mockScores,
+          errorLogs: state.errorLogs,
+          checklist: state.checklist
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `สำรองข้อมูลอ่านสอบ_กพ_2570_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว', 'success');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const imported = parsed.data || parsed;
+
+          if (imported.completedDays) state.completedDays = imported.completedDays;
+          if (Array.isArray(imported.customLinks)) state.customLinks = imported.customLinks;
+          if (Array.isArray(imported.mockScores)) state.mockScores = imported.mockScores;
+          if (Array.isArray(imported.errorLogs)) state.errorLogs = imported.errorLogs;
+          if (Array.isArray(imported.checklist)) state.checklist = imported.checklist;
+
+          saveToStorage(STORAGE_KEYS.COMPLETED_DAYS, state.completedDays);
+          saveToStorage(STORAGE_KEYS.CUSTOM_LINKS, state.customLinks);
+          saveToStorage(STORAGE_KEYS.MOCK_SCORES, state.mockScores);
+          saveToStorage(STORAGE_KEYS.ERROR_LOGS, state.errorLogs);
+          saveToStorage(STORAGE_KEYS.CHECKLIST, state.checklist);
+
+          updateOverallProgress();
+          renderPortals();
+          renderSchedule();
+          renderMockScores();
+          renderErrorLogs();
+          renderChecklist();
+          showToast('กู้คืนข้อมูลความคืบหน้าเรียบร้อยแล้ว', 'success');
+        } catch (err) {
+          showToast('ไฟล์สำรองข้อมูลไม่ถูกต้อง กรุณาเลือกไฟล์ .json ที่ส่งออกจากระบบนี้', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function setDefaultMockDate() {
+      const dateInput = document.getElementById('mock-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTimerDisplay();
+      updateOverallProgress();
+      renderPortals();
+      renderSchedule();
+      renderMockScores();
+      renderErrorLogs();
+      renderChecklist();
+      setDefaultMockDate();
+    });
+  </script>
+</body>
+</html>
